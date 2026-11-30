@@ -60,7 +60,6 @@ html, body {
 }
 
 .book-desc-preview.is-faded {
-  animation: none;
   opacity: 0;
   pointer-events: none;
 }
@@ -111,42 +110,24 @@ html, body {
   to { opacity: 1; }
 }
 
-@keyframes book-info-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
 .book-fade {
   opacity: 0;
 }
 
-/* Status lines sit directly under .book-panel (no body wrapper). */
-.book-panel > .book-fade {
+.book-panel > .book-fade,
+.book-panel-body.is-entering .book-fade {
   animation: book-info-fade-in 0.6s ease forwards;
+}
+
+.book-panel > .book-fade {
   pointer-events: auto;
   user-select: text;
   -webkit-user-select: text;
 }
 
-.book-panel-body.is-entering .book-fade {
-  animation: book-info-fade-in 0.6s ease forwards;
-}
-
-.book-panel-body.is-entering .book-fade-cover {
-  animation-delay: 0s;
-}
-
-.book-panel-body.is-entering .book-fade-title {
-  animation-delay: 0.32s;
-}
-
-.book-panel-body.is-entering .book-fade-meta {
-  animation-delay: 0.48s;
-}
-
-.book-panel-body.is-entering .book-fade-desc {
-  animation-delay: 0.64s;
-}
+.book-panel-body.is-entering .book-fade-cover { animation-delay: 0s; }
+.book-panel-body.is-entering .book-fade-title { animation-delay: 0.32s; }
+.book-panel-body.is-entering .book-fade-desc { animation-delay: 0.64s; }
 
 .book-panel-body {
   display: flex;
@@ -162,7 +143,6 @@ html, body {
 
 .book-panel.is-exiting .book-panel-body {
   opacity: 0;
-  /* Keep children visible so the body opacity is what fades out. */
 }
 
 .book-panel.is-exiting .book-fade {
@@ -179,8 +159,6 @@ html, body {
   width: var(--book-cover-width);
   max-height: min(84vh, 780px);
   padding: 22px 16px 14px;
-  border-radius: 0;
-  box-shadow: none;
   z-index: 10;
   overflow: visible;
   display: flex;
@@ -188,8 +166,6 @@ html, body {
   align-items: stretch;
   gap: 0;
   pointer-events: none;
-  background: transparent;
-  /* Keep opacity at 1 — animating it kills filter/backdrop bloom. */
   transform: translateY(calc(-1 * var(--book-expand-shift)));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -256,7 +232,6 @@ html, body {
 
 .book-panel-cover {
   width: 100%;
-  border-radius: 0;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
   display: block;
   pointer-events: auto;
@@ -272,20 +247,24 @@ html, body {
   background: #ffffff;
 }
 
-/* Always in the DOM; inactive state keeps pointer-events off so the globe stays usable. */
+.map-hover-label {
+  position: absolute;
+  background: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
 .map-frost-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 8;
   pointer-events: none;
   background: rgba(255, 255, 255, 0);
   backdrop-filter: blur(0);
-  transition:
-    background 0.45s ease,
-    backdrop-filter 0.45s ease;
+  transition: background 0.45s ease, backdrop-filter 0.45s ease;
 }
 
 .map-frost-overlay.is-active {
@@ -316,7 +295,6 @@ html, body {
 }
 
 .map-stage-canvas.is-ready .mapboxgl-map {
-  /* Fade with the zoom grow so the small→large transition is visible. */
   animation: map-fade-in 1.2s ease forwards;
 }
 
@@ -324,11 +302,13 @@ html, body {
   background: transparent !important;
 }
 
-/* Logo + attribution: paired at bottom-center, scaled down hard. */
+/* Logo + attribution paired at bottom-center, scaled down. */
 .map-stage-canvas .mapboxgl-ctrl-bottom-left,
 .map-stage-canvas .mapboxgl-ctrl-bottom-right {
   bottom: 6px;
   top: auto;
+  left: 50%;
+  right: auto;
   height: 11px;
   display: flex;
   align-items: center;
@@ -336,16 +316,11 @@ html, body {
   float: none;
 }
 
-/* Mapbox only supports corner slots — pin both to mid and meet in the middle. */
 .map-stage-canvas .mapboxgl-ctrl-bottom-left {
-  left: 50%;
-  right: auto;
   transform: translateX(calc(-100% - 3px));
 }
 
 .map-stage-canvas .mapboxgl-ctrl-bottom-right {
-  left: 50%;
-  right: auto;
   transform: translateX(3px);
 }
 
@@ -389,4 +364,3 @@ html, body {
   width: 11px !important;
   height: 11px !important;
 }
-

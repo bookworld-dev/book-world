@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Book, RandomBook } from '@/app/lib/types';
 import { getRandomBookByLocation } from '@/app/lib/api/book.api';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
@@ -16,33 +16,49 @@ const SHIFT_MS = 550;
 const DESC_FADE_MS = 400;
 const DETAILS_MARGIN = 14;
 
-function RetryIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12a9 9 0 1 1-2.6-6.3" />
-      <path d="M21 3v6h-6" />
-    </svg>
-  );
-}
+const Icon = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </svg>
+);
 
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <path d="M12 5v14" />
-      <path d="M5 12h14" />
-    </svg>
-  );
-}
+const RetryIcon = () => (
+  <Icon>
+    <path d="M21 12a9 9 0 1 1-2.6-6.3" />
+    <path d="M21 3v6h-6" />
+  </Icon>
+);
+
+const PlusIcon = () => (
+  <Icon>
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  </Icon>
+);
+
+type ExpandVisual = {
+  detailsMounted: boolean;
+  detailsVisible: boolean;
+  readMoreFaded: boolean;
+  readMoreCollapsed: boolean;
+  shift: number;
+  instant: boolean;
+};
+
+const IDLE_EXPAND: ExpandVisual = {
+  detailsMounted: false,
+  detailsVisible: false,
+  readMoreFaded: false,
+  readMoreCollapsed: false,
+  shift: 0,
+  instant: false,
+};
 
 type BookPanelBodyProps = {
   book: Book;
   canShuffle: boolean;
   exiting: boolean;
-  readMoreFaded: boolean;
-  readMoreCollapsed: boolean;
-  detailsMounted: boolean;
-  detailsVisible: boolean;
-  expandShift: number;
+  expand: ExpandVisual;
   expanded: boolean;
   previewRef: RefObject<HTMLDivElement | null>;
   readMoreRef: RefObject<HTMLButtonElement | null>;
@@ -55,11 +71,7 @@ function BookPanelBody({
   book,
   canShuffle,
   exiting,
-  readMoreFaded,
-  readMoreCollapsed,
-  detailsMounted,
-  detailsVisible,
-  expandShift,
+  expand,
   expanded,
   previewRef,
   readMoreRef,
@@ -70,11 +82,9 @@ function BookPanelBody({
   const [entering, setEntering] = useState(false);
   const [truncated, setTruncated] = useState(false);
   const previewTextRef = useRef<HTMLParagraphElement>(null);
-  const expandBusy = exiting || expanded || detailsMounted || expandShift > 0;
+  const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
   const hasDescription = Boolean(book.description);
 
-  // Start fade only after mount so the animation can't get stuck at opacity 0
-  // when exit styles and enter styles race in the same commit.
   useEffect(() => {
     const id = requestAnimationFrame(() => setEntering(true));
     return () => cancelAnimationFrame(id);
@@ -86,12 +96,7 @@ function BookPanelBody({
       setTruncated(false);
       return;
     }
-
-    const measure = () => {
-      // Ellipsis from line-clamp only appears when content overflows.
-      setTruncated(el.scrollHeight > el.clientHeight + 1);
-    };
-
+    const measure = () => setTruncated(el.scrollHeight > el.clientHeight + 1);
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(el);
@@ -149,10 +154,10 @@ function BookPanelBody({
               'book-desc-preview',
               'book-fade',
               'book-fade-desc',
-              readMoreFaded ? 'is-faded' : '',
-              readMoreCollapsed ? 'is-collapsed' : '',
+              expand.readMoreFaded ? 'is-faded' : '',
+              expand.readMoreCollapsed ? 'is-collapsed' : '',
             ].filter(Boolean).join(' ')}
-            aria-hidden={readMoreFaded}
+            aria-hidden={expand.readMoreFaded}
           >
             <p ref={previewTextRef} className="book-description is-preview">
               {book.description}
@@ -164,7 +169,7 @@ function BookPanelBody({
                 className="book-read-more"
                 onClick={onReadMore}
                 disabled={expandBusy}
-                tabIndex={readMoreFaded ? -1 : 0}
+                tabIndex={expand.readMoreFaded ? -1 : 0}
               >
                 Read more
               </button>
@@ -173,10 +178,10 @@ function BookPanelBody({
           <div
             className={[
               'book-panel-details',
-              detailsMounted ? 'is-open' : '',
-              detailsVisible ? 'is-visible' : '',
+              expand.detailsMounted ? 'is-open' : '',
+              expand.detailsVisible ? 'is-visible' : '',
             ].filter(Boolean).join(' ')}
-            aria-hidden={!detailsVisible}
+            aria-hidden={!expand.detailsVisible}
           >
             <div ref={detailsInnerRef} className="book-panel-details-inner">
               <p className="book-description">{book.description}</p>
@@ -211,12 +216,7 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
   const [canShuffle, setCanShuffle] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [detailsMounted, setDetailsMounted] = useState(false);
-  const [detailsVisible, setDetailsVisible] = useState(false);
-  const [readMoreFaded, setReadMoreFaded] = useState(false);
-  const [readMoreCollapsed, setReadMoreCollapsed] = useState(false);
-  const [expandShift, setExpandShift] = useState(0);
-  const [shiftInstant, setShiftInstant] = useState(false);
+  const [expand, setExpand] = useState<ExpandVisual>(IDLE_EXPAND);
   const [exiting, setExiting] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const bookRef = useRef<Book | null>(null);
@@ -225,52 +225,39 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
   const readMoreRef = useRef<HTMLButtonElement>(null);
   const lastShiftRef = useRef(0);
   const transitionId = useRef(0);
-  const expandVisualRef = useRef({
-    detailsMounted: false,
-    detailsVisible: false,
-    expandShift: 0,
-    readMoreFaded: false,
-  });
+  const expandVisualRef = useRef(expand);
 
   bookRef.current = book;
-  expandVisualRef.current = {
-    detailsMounted,
-    detailsVisible,
-    expandShift,
-    readMoreFaded,
-  };
+  expandVisualRef.current = expand;
 
   const measureShift = useCallback(() => {
     const fullHeight = detailsInnerRef.current?.scrollHeight ?? 120;
     const preview = previewRef.current;
     const previewHeight = preview?.offsetHeight || 72;
     const previewMargin = preview ? parseFloat(getComputedStyle(preview).marginTop) || 0 : 12;
-    const blockHeight = previewHeight > 0 ? previewHeight : 72;
-    const blockMargin = previewHeight > 0 ? previewMargin : 12;
-    return Math.max(0, fullHeight + DETAILS_MARGIN - blockHeight - blockMargin);
-  }, []);
-
-  const resetExpand = useCallback(() => {
-    setDetailsMounted(false);
-    setDetailsVisible(false);
-    setReadMoreFaded(false);
-    setReadMoreCollapsed(false);
-    setExpandShift(0);
-    setShiftInstant(false);
-    lastShiftRef.current = 0;
+    return Math.max(0, fullHeight + DETAILS_MARGIN - previewHeight - previewMargin);
   }, []);
 
   const presentBook = useCallback((next: RandomBook) => {
     const { canShuffle: nextCanShuffle, ...bookOnly } = next;
     onExpandedChange(false);
-    resetExpand();
+    setExpand(IDLE_EXPAND);
+    lastShiftRef.current = 0;
     setExiting(false);
     setError(false);
     setCanShuffle(nextCanShuffle);
     setBook(bookOnly);
     setAnimKey((key) => key + 1);
     setLoading(false);
-  }, [onExpandedChange, resetExpand]);
+  }, [onExpandedChange]);
+
+  const failPresent = useCallback(() => {
+    setBook(null);
+    setCanShuffle(false);
+    setError(true);
+    setExiting(false);
+    setLoading(false);
+  }, []);
 
   const transitionToBook = useCallback(async (
     fetchNext: () => Promise<RandomBook>,
@@ -279,49 +266,37 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
     const id = ++transitionId.current;
     setError(false);
     onExpandedChange(false);
-    resetExpand();
+    setExpand(IDLE_EXPAND);
+    lastShiftRef.current = 0;
 
-    if (exitFirst && bookRef.current) {
-      setExiting(true);
-      let next: RandomBook | null = null;
-      let failed = false;
-      try {
-        const [fetched] = await Promise.all([fetchNext(), wait(EXIT_MS)]);
-        next = fetched;
-        await preloadCover(fetched.id);
-      } catch {
-        failed = true;
-        await wait(EXIT_MS);
-      }
-      if (id !== transitionId.current) return;
-      if (failed || !next) {
-        setBook(null);
-        setCanShuffle(false);
-        setError(true);
-        setExiting(false);
-        setLoading(false);
-        return;
-      }
-      presentBook(next);
+    const shouldExit = exitFirst && !!bookRef.current;
+    if (shouldExit) setExiting(true);
+    else {
+      setLoading(true);
+      setExiting(false);
+    }
+
+    let next: RandomBook | null = null;
+    let failed = false;
+    try {
+      const [fetched] = await Promise.all([
+        fetchNext(),
+        shouldExit ? wait(EXIT_MS) : Promise.resolve(),
+      ]);
+      next = fetched;
+      await preloadCover(fetched.id);
+    } catch {
+      failed = true;
+      if (shouldExit) await wait(EXIT_MS);
+    }
+
+    if (id !== transitionId.current) return;
+    if (failed || !next) {
+      failPresent();
       return;
     }
-
-    setLoading(true);
-    setExiting(false);
-    try {
-      const next = await fetchNext();
-      if (id !== transitionId.current) return;
-      await preloadCover(next.id);
-      if (id !== transitionId.current) return;
-      presentBook(next);
-    } catch {
-      if (id !== transitionId.current) return;
-      setBook(null);
-      setCanShuffle(false);
-      setError(true);
-      setLoading(false);
-    }
-  }, [onExpandedChange, presentBook, resetExpand]);
+    presentBook(next);
+  }, [failPresent, onExpandedChange, presentBook]);
 
   const shuffleBook = useCallback(async () => {
     const current = bookRef.current;
@@ -351,28 +326,29 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
     let raf = 0;
 
     if (expanded) {
-      setShiftInstant(false);
-      setDetailsMounted(false);
-      setDetailsVisible(false);
-      setReadMoreCollapsed(false);
-      setReadMoreFaded(true);
-      setExpandShift(0);
+      setExpand({
+        ...IDLE_EXPAND,
+        readMoreFaded: true,
+      });
 
       raf = window.requestAnimationFrame(() => {
         if (cancelled) return;
         const shift = measureShift();
         lastShiftRef.current = shift;
-        setExpandShift(shift);
+        setExpand((prev) => ({ ...prev, shift, instant: false }));
         timers.push(window.setTimeout(() => {
           if (cancelled) return;
-          setShiftInstant(true);
-          setDetailsMounted(true);
-          setReadMoreCollapsed(true);
-          setExpandShift(0);
+          setExpand({
+            detailsMounted: true,
+            detailsVisible: false,
+            readMoreFaded: true,
+            readMoreCollapsed: true,
+            shift: 0,
+            instant: true,
+          });
           requestAnimationFrame(() => {
             if (cancelled) return;
-            setShiftInstant(false);
-            setDetailsVisible(true);
+            setExpand((prev) => ({ ...prev, instant: false, detailsVisible: true }));
           });
         }, SHIFT_MS));
       });
@@ -381,35 +357,41 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
       const needsClose =
         visual.detailsMounted ||
         visual.detailsVisible ||
-        visual.expandShift > 0 ||
+        visual.shift > 0 ||
         visual.readMoreFaded;
 
-      if (!needsClose) {
-        return () => undefined;
-      }
+      if (!needsClose) return () => undefined;
 
       if (visual.detailsMounted || visual.detailsVisible) {
-        // Reverse: fade description out, swap to transform, slide down, fade Read more in.
-        setDetailsVisible(false);
+        setExpand((prev) => ({ ...prev, detailsVisible: false }));
         timers.push(window.setTimeout(() => {
           if (cancelled) return;
           const shift = lastShiftRef.current || measureShift();
-          setShiftInstant(true);
-          setDetailsMounted(false);
-          setReadMoreCollapsed(false);
-          setExpandShift(shift);
+          setExpand({
+            detailsMounted: false,
+            detailsVisible: false,
+            readMoreFaded: true,
+            readMoreCollapsed: false,
+            shift,
+            instant: true,
+          });
           requestAnimationFrame(() => {
             if (cancelled) return;
-            setShiftInstant(false);
-            setExpandShift(0);
-            setReadMoreFaded(false);
+            setExpand((prev) => ({
+              ...prev,
+              instant: false,
+              shift: 0,
+              readMoreFaded: false,
+            }));
           });
         }, DESC_FADE_MS));
       } else {
-        // Mid-open (shifted only): slide back down and restore Read more.
-        setExpandShift(0);
-        setReadMoreFaded(false);
-        setReadMoreCollapsed(false);
+        setExpand((prev) => ({
+          ...prev,
+          shift: 0,
+          readMoreFaded: false,
+          readMoreCollapsed: false,
+        }));
       }
     }
 
@@ -424,11 +406,11 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
     <div
       className={[
         'book-panel',
-        expanded || expandShift > 0 || detailsMounted ? 'is-expanded' : '',
+        expanded || expand.shift > 0 || expand.detailsMounted ? 'is-expanded' : '',
         exiting ? 'is-exiting' : '',
-        shiftInstant ? 'is-shift-instant' : '',
+        expand.instant ? 'is-shift-instant' : '',
       ].filter(Boolean).join(' ')}
-      style={{ ['--book-expand-shift' as string]: `${expandShift}px` }}
+      style={{ ['--book-expand-shift' as string]: `${expand.shift}px` }}
     >
       {loading && !book && <p className="book-fade book-fade-cover">Loading...</p>}
       {error && !book && <p className="book-fade book-fade-cover">No books found here.</p>}
@@ -438,11 +420,7 @@ export default function BookDetails({ locationCode, expanded, onExpandedChange }
           book={book}
           canShuffle={canShuffle}
           exiting={exiting}
-          readMoreFaded={readMoreFaded}
-          readMoreCollapsed={readMoreCollapsed}
-          detailsMounted={detailsMounted}
-          detailsVisible={detailsVisible}
-          expandShift={expandShift}
+          expand={expand}
           expanded={expanded}
           previewRef={previewRef}
           readMoreRef={readMoreRef}
