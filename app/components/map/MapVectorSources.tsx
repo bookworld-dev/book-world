@@ -1,6 +1,7 @@
 import { Layer, Source } from 'react-map-gl/mapbox';
-import { REGIONS_TILESET } from './constants';
 import type { MapLayers } from './layers';
+
+const REGIONS_TILESET = process.env.NEXT_PUBLIC_MAPBOX_REGIONS_TILESET ?? 'ewansheldon.regions';
 
 type Props = {
   layers: MapLayers;

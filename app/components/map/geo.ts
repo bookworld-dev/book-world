@@ -1,15 +1,16 @@
 import { LngLatBounds } from 'mapbox-gl';
 import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl';
-import {
-  COUNTRY_FOCUS_MAX_ZOOM,
-  COUNTRY_FOCUS_ZOOM,
-  FOCUS_BOUNDS_OVERRIDES,
-  FOCUS_DURATION_MS,
-  FOCUS_EDGE_FRAC,
-  STATE_FOCUS_MAX_ZOOM,
-  STATE_FOCUS_ZOOM,
-} from './constants';
 import type { BoundsTuple, LngLatTuple } from './types';
+
+const FOCUS_DURATION_MS = 1400;
+const FOCUS_EDGE_FRAC = 0.14;
+const COUNTRY_FOCUS_ZOOM = 5.2;
+const COUNTRY_FOCUS_MAX_ZOOM = 5.8;
+const STATE_FOCUS_ZOOM = 5.8;
+const STATE_FOCUS_MAX_ZOOM = 6;
+const FOCUS_BOUNDS_OVERRIDES: Record<string, BoundsTuple> = {
+  US: [[-124.8, 24.4], [-66.9, 49.4]],
+};
 
 export const isCountryCode = (code: string) => !code.includes('-');
 

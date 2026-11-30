@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
-import { DIM_TRANSITION_MS, HOVER_FADE_MS } from '../constants';
+import { DIM_TRANSITION_MS } from '../constants';
 import { isCountryCode } from '../geo';
 import { buildCountryLayer, buildHighlightLayers, buildStateLayer, type MapLayers } from '../layers';
 import type { LocationIndex } from '../locations';
 import { useCrossfadeSlots } from './useCrossfadeSlots';
+
+const HOVER_FADE_MS = 500;
 
 export const useLocationLayers = (
   { countryCodes, stateCodes }: LocationIndex,

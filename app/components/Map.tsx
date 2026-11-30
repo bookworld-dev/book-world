@@ -9,7 +9,7 @@ import './map/map.css';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import { configureGlobeBasemap } from './map/basemap';
-import { INITIAL_VIEW, INTERACTIVE_LAYER_IDS } from './map/constants';
+import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
 import { useGlobeMotion } from './map/hooks/useGlobeMotion';
 import { useLocationLayers } from './map/hooks/useLocationLayers';
@@ -17,6 +17,16 @@ import { useMapHover } from './map/hooks/useMapHover';
 import { indexLocations, readFeature } from './map/locations';
 import MapHoverLabel from './map/MapHoverLabel';
 import MapVectorSources from './map/MapVectorSources';
+
+const INTERACTIVE_LAYER_IDS = [COUNTRY_LAYER_ID, STATE_LAYER_ID];
+
+const INITIAL_VIEW = {
+  longitude: 14.423,
+  latitude: 10,
+  zoom: INTRO_START_ZOOM,
+  pitch: 0,
+  bearing: 0,
+};
 
 type Props = {
   activeLocations: Location[];

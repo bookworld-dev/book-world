@@ -1,5 +1,8 @@
 import type { Map as MapboxMap } from 'mapbox-gl';
-import { LAND_COLOR, LAND_DIM_COLOR, OCEAN_COLOR } from './constants';
+
+const OCEAN_COLOR = '#b8d8e8';
+const LAND_COLOR = '#e8f2e0';
+const LAND_DIM_COLOR = '#f3f6f0';
 
 const WATER_LAYERS = ['water', 'water-shadow'];
 

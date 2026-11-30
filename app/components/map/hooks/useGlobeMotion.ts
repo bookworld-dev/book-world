@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap } from 'mapbox-gl';
-import {
-  IDLE_CHECK_MS,
-  IDLE_RESUME_MS,
-  IDLE_ZOOM_MS,
-  INTRO_DURATION_MS,
-  INTRO_END_ZOOM,
-  INTRO_MIN_ZOOM,
-  INTRO_START_ZOOM,
-  SPIN_DEG_PER_SEC,
-  SPIN_STOP_LAMBDA,
-} from '../constants';
+import { INTRO_START_ZOOM } from '../constants';
 import { easeOutCubic } from '../geo';
+
+const SPIN_DEG_PER_SEC = 3.2;
+const SPIN_STOP_LAMBDA = 2.8;
+const INTRO_END_ZOOM = 2.1;
+const INTRO_MIN_ZOOM = 1.95;
+const INTRO_DURATION_MS = 1600;
+const IDLE_RESUME_MS = 30_000;
+const IDLE_ZOOM_MS = 1400;
+const IDLE_CHECK_MS = 1000;
 
 type Motion = {
   speed: number;

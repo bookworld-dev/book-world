@@ -1,18 +1,15 @@
 import type { ExpressionSpecification, FillLayerSpecification } from 'mapbox-gl';
-import {
-  COUNTRY_COLOR,
-  COUNTRY_LAYER_ID,
-  DIM_FILL_OPACITY,
-  DIM_TRANSITION_MS,
-  HIGHLIGHT_COLOR,
-  OUTLINE_COLOR,
-  SELECTED_OUTLINE_COLOR,
-  STATE_COLOR,
-  STATE_LAYER_ID,
-  ZOOM_THRESHOLD,
-} from './constants';
+import { COUNTRY_LAYER_ID, DIM_TRANSITION_MS, STATE_LAYER_ID } from './constants';
 import { WORLDVIEW_FILTER, countryFilterFor, isCountryCode, stateFilterFor } from './geo';
 import type { HighlightSlot } from './types';
+
+const ZOOM_THRESHOLD = 4;
+const DIM_FILL_OPACITY = 0.22;
+const COUNTRY_COLOR = '#c5ddb0';
+const STATE_COLOR = '#9ec887';
+const HIGHLIGHT_COLOR = '#72a85a';
+const OUTLINE_COLOR = 'rgba(100, 140, 80, 0.2)';
+const SELECTED_OUTLINE_COLOR = 'rgba(100, 140, 80, 0.35)';
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
 
