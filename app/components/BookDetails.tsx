@@ -1,43 +1,49 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { Book } from '@/app/lib/types';
-import { getRandomBookByLocation } from '@/app/lib/api/book.api';
-import { generateCoverUrl } from '@/app/lib/utils/cover';
+import './book-panel/book-panel.css';
+import BookPanelBody from './book-panel/BookPanelBody';
+import { useBookExpand } from './book-panel/hooks/useBookExpand';
+import { useBookTransition } from './book-panel/hooks/useBookTransition';
+import { cx } from './book-panel/utils';
 
 type Props = {
   locationCode: string;
-  onClose: () => void;
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
 };
 
-export default function BookDetails({ locationCode, onClose }: Props) {
-  const [book, setBook] = useState<Book | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    setBook(null);
-    setError(false);
-    getRandomBookByLocation(locationCode)
-      .then(setBook)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [locationCode]);
+const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
+  const { book, status, bookKey } = useBookTransition(locationCode, () => onExpandedChange(false));
+  const { expand, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
+  const exiting = status === 'exiting';
+  const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
 
   return (
-    <div className="book-panel">
-      <button className="book-panel-close" onClick={onClose}>×</button>
-      {loading && <p>Loading...</p>}
-      {error && <p>No books found here.</p>}
+    <div
+      className={cx(
+        'book-panel',
+        isExpanded && 'is-expanded',
+        exiting && 'is-exiting',
+        expand.instant && 'is-shift-instant',
+      )}
+      style={{ ['--book-expand-shift' as string]: `${expand.shift}px` }}
+    >
+      {status === 'loading' && !book && <p className="book-fade book-fade-cover">Loading...</p>}
+      {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}
       {book && (
-        <>
-          <img className="book-panel-cover" src={generateCoverUrl(book.id)} alt={book.title} />
-          <p className="book-title">{book.title}</p>
-          <p className="book-author">{book.author}</p>
-          {book.description && <p className="book-description">{book.description}</p>}
-        </>
+        <BookPanelBody
+          key={bookKey}
+          book={book}
+          exiting={exiting}
+          expand={expand}
+          expanded={expanded}
+          previewRef={previewRef}
+          detailsInnerRef={detailsInnerRef}
+          onReadMore={() => onExpandedChange(true)}
+        />
       )}
     </div>
   );
-}
+};
+
+export default BookDetails;
