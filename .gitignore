@@ -43,3 +43,7 @@ next-env.d.ts
 # map tiles
 /scripts/tiles/.cache/
 /scripts/tiles/.build/
+
+# local-only (do not commit)
+/scripts/seedBooks.ts
+/public/local-cover-placeholder.jpg
