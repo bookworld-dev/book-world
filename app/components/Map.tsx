@@ -7,8 +7,10 @@ import { LngLatBounds } from 'mapbox-gl';
 import type { FillLayerSpecification, Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Location } from '@/app/lib/types';
+import { ALL_COUNTRIES } from '@/app/lib/allCountries';
 import { getCountryCenter } from '@/app/lib/countryCenters';
 import BookDetails from './BookDetails';
+import CountryIndex from './CountryIndex';
 
 type Props = {
   activeLocations: Location[];
@@ -26,10 +28,14 @@ const INTRO_END_ZOOM = 2.1;
 const INTRO_MIN_ZOOM = 1.95;
 const INTRO_DURATION_MS = 1600;
 const FOCUS_DURATION_MS = 1400;
-/** Fallback when country tiles aren’t loaded yet. */
+/** Fallback when country tiles aren’t loaded yet (e.g. list click). */
 const COUNTRY_FOCUS_ZOOM = 5.2;
 /** Soft ceiling — small countries can pull in; large ones are limited by fitBounds. */
 const COUNTRY_FOCUS_MAX_ZOOM = 5.8;
+const PREVIEW_DURATION_MS = 750;
+const PREVIEW_ZOOM = 2.55;
+/** Wait before flying so scrubbing the list doesn’t thrash the camera. */
+const INDEX_PREVIEW_DELAY_MS = 300;
 const IDLE_RESUME_MS = 30_000;
 const IDLE_ZOOM_MS = 1400;
 const REGIONS_TILESET = process.env.NEXT_PUBLIC_MAPBOX_REGIONS_TILESET ?? 'ewansheldon.regions';
@@ -152,6 +158,33 @@ const focusLocation = (
   });
 };
 
+const previewCountryCenter = (
+  map: MapboxMap,
+  code: string,
+) => {
+  const boundsOverride = FOCUS_BOUNDS_OVERRIDES[code];
+  const center = boundsOverride
+    ? [
+        (boundsOverride[0][0] + boundsOverride[1][0]) / 2,
+        (boundsOverride[0][1] + boundsOverride[1][1]) / 2,
+      ] as [number, number]
+    : getCountryCenter(code);
+  if (!center) return;
+
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  // Stop any in-flight camera so rapid list scrubbing always retargets cleanly.
+  map.stop();
+  map.easeTo({
+    center,
+    // Keep list-hover previews pulled back — ignore click-focus zoom overrides.
+    zoom: PREVIEW_ZOOM,
+    offset: [0, 0],
+    duration: PREVIEW_DURATION_MS,
+    easing: ease,
+    essential: true,
+  });
+};
+
 const hideBasemapLabels = (map: MapboxMap) => {
   const style = map.getStyle();
   if (!style?.layers) return;
@@ -167,9 +200,11 @@ export default function WorldMap({ activeLocations }: Props) {
   const [readingMore, setReadingMore] = useState(false);
   const [cursor, setCursor] = useState('crosshair');
   const [hoverInfo, setHoverInfo] = useState<HoverInfo>(null);
+  const [indexHoverCode, setIndexHoverCode] = useState<string | null>(null);
   const [slots, setSlots] = useState<(HighlightSlot | null)[]>([null, null]);
   const [selectionSlots, setSelectionSlots] = useState<(HighlightSlot | null)[]>([null, null]);
   const [mapReady, setMapReady] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   const mapRef = useRef<MapRef>(null);
   const activeHoverRef = useRef<string | null>(null);
@@ -190,6 +225,8 @@ export default function WorldMap({ activeLocations }: Props) {
   const lastActivityRef = useRef(performance.now());
   const selectedCodeRef = useRef<string | null>(null);
   const kickSpinLoopRef = useRef<(() => void) | null>(null);
+  const indexPreviewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const indexPreviewCodeRef = useRef<string | null>(null);
 
   selectedCodeRef.current = selectedCode;
 
@@ -216,6 +253,7 @@ export default function WorldMap({ activeLocations }: Props) {
 
   const haltIntroAndSpin = useCallback(() => {
     introStartedAt.current = null;
+    setIntroDone(true);
     stopSpin(true);
     lockMinZoom();
   }, [lockMinZoom, stopSpin]);
@@ -397,6 +435,7 @@ export default function WorldMap({ activeLocations }: Props) {
         spinRaf.current = null;
       }
       lastSpinTs.current = null;
+      if (indexPreviewTimer.current) clearTimeout(indexPreviewTimer.current);
       clearTimers.current.forEach(clearTimeout);
       selectionClearTimers.current.forEach(clearTimeout);
       if (fadeInRaf.current !== null) cancelAnimationFrame(fadeInRaf.current);
@@ -758,6 +797,87 @@ export default function WorldMap({ activeLocations }: Props) {
     if (map) focusLocation(map, code, isCountry, e.lngLat);
   }, [allCodes, noteActivity, stopSpin]);
 
+  const runIndexPreview = useCallback((code: string) => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    stopSpin(true);
+    previewCountryCenter(map, code);
+  }, [stopSpin]);
+
+  const onIndexHover = useCallback((code: string | null) => {
+    noteActivity();
+    setIndexHoverCode(code);
+
+    if (indexPreviewTimer.current) {
+      clearTimeout(indexPreviewTimer.current);
+      indexPreviewTimer.current = null;
+    }
+
+    if (!code) {
+      indexPreviewCodeRef.current = null;
+      setHoveredCode(null);
+      return;
+    }
+
+    setHoveredCode(code);
+
+    // Queue while the globe is still growing — applied in finishIntro / when ready.
+    if (introStartedAt.current !== null) {
+      indexPreviewCodeRef.current = code;
+      return;
+    }
+
+    indexPreviewCodeRef.current = code;
+
+    indexPreviewTimer.current = setTimeout(() => {
+      indexPreviewTimer.current = null;
+      if (indexPreviewCodeRef.current !== code) return;
+      runIndexPreview(code);
+    }, INDEX_PREVIEW_DELAY_MS);
+  }, [noteActivity, runIndexPreview, setHoveredCode]);
+
+  const onIndexSelect = useCallback((code: string) => {
+    noteActivity();
+    haltIntroAndSpin();
+
+    if (indexPreviewTimer.current) {
+      clearTimeout(indexPreviewTimer.current);
+      indexPreviewTimer.current = null;
+    }
+    indexPreviewCodeRef.current = null;
+    setIndexHoverCode(null);
+
+    const map = mapRef.current?.getMap();
+    const center = getCountryCenter(code);
+
+    if (!allCodes.has(code)) {
+      // Still preview countries that aren't book-populated.
+      if (map) previewCountryCenter(map, code);
+      return;
+    }
+
+    setSelectedCode(code);
+    if (!map || !center) return;
+
+    const fallback = { lng: center[0], lat: center[1] };
+    const hasCountryGeom = map.querySourceFeatures('country-boundaries', {
+      sourceLayer: 'country_boundaries',
+      filter: countryFilterFor(code),
+    }).some((feature) => feature.geometry.type !== 'Point');
+
+    if (hasCountryGeom) {
+      focusLocation(map, code, true, fallback);
+      return;
+    }
+
+    // Seed the camera so country tiles load, then fitBounds can size the zoom.
+    map.stop();
+    map.jumpTo({ center, zoom: Math.max(map.getZoom(), 3.6) });
+    map.once('idle', () => {
+      if (selectedCodeRef.current !== code) return;
+      focusLocation(map, code, true, fallback);
+    });
+  }, [allCodes, haltIntroAndSpin, noteActivity]);
 
   const onLoad = useCallback((e: { target: MapboxMap }) => {
     const map = e.target;
@@ -789,6 +909,7 @@ export default function WorldMap({ activeLocations }: Props) {
     const onPointerEngage = () => {
       lastActivityRef.current = performance.now();
       introStartedAt.current = null;
+      setIntroDone(true);
       spinTargetRef.current = 0;
       spinSpeedRef.current = 0;
       suppressZoomStopRef.current = true;
@@ -835,9 +956,17 @@ export default function WorldMap({ activeLocations }: Props) {
       map.setZoom(INTRO_END_ZOOM);
       map.setMinZoom(INTRO_MIN_ZOOM);
       introStartedAt.current = null;
+      setIntroDone(true);
       requestAnimationFrame(() => {
         suppressZoomStopRef.current = false;
       });
+      // Cursor may already be on a list row — play that move now.
+      const pending = indexPreviewCodeRef.current;
+      if (pending) {
+        stopSpin(true);
+        previewCountryCenter(map, pending);
+        return;
+      }
       spinTargetRef.current = SPIN_DEG_PER_SEC;
       spinSpeedRef.current = Math.max(spinSpeedRef.current, 0.05);
       kickSpinLoopRef.current?.();
@@ -964,6 +1093,14 @@ export default function WorldMap({ activeLocations }: Props) {
         />
       )}
 
+      <CountryIndex
+        countries={ALL_COUNTRIES}
+        activeCode={indexHoverCode ?? (selectedCode && isCountryCode(selectedCode) ? selectedCode : null)}
+        ready={introDone}
+        hidden={!!selectedCode}
+        onHover={onIndexHover}
+        onSelect={onIndexSelect}
+      />
     </div>
   );
 }

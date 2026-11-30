@@ -390,3 +390,120 @@ html, body {
   height: 11px !important;
 }
 
+/* Right-side country index — long scrollable list, New Reader–style. */
+.country-index {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 9.5rem;
+  padding: 0 0.85rem 0 0.35rem;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.country-index.is-hidden {
+  opacity: 0;
+  transform: translateX(14px);
+}
+
+.country-index.is-pending,
+.country-index.is-hidden .country-index-list,
+.country-index.is-pending .country-index-list {
+  pointer-events: none;
+}
+
+.country-index-list {
+  list-style: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0.35rem 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  pointer-events: auto;
+  cursor: crosshair;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  text-align: right;
+}
+
+.country-index-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@keyframes country-index-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.country-index-item {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.1rem 0;
+  border: none;
+  background: transparent;
+  color: #4a4a4a;
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: right;
+  cursor: crosshair;
+  opacity: 0;
+  transition: color 0.2s ease;
+}
+
+.country-index-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 1.5px;
+  margin-right: 0.22rem;
+  /* Sit on the first line, optically centered on the cap height. */
+  vertical-align: 0.35em;
+  background: #5f8f4a;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: right center;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.country-index.is-entering .country-index-item {
+  animation: country-index-fade-in 0.45s ease forwards;
+  animation-delay: calc(var(--enter-i, 0) * 14ms + 120ms);
+}
+
+.country-index-item:hover,
+.country-index-item.is-active,
+.country-index-item:focus-visible {
+  color: #5f8f4a;
+  outline: none;
+}
+
+.country-index-item:hover::before,
+.country-index-item.is-active::before,
+.country-index-item:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
