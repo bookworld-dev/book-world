@@ -105,7 +105,9 @@ export function useGlobeSpin({
         return;
       }
 
-      if (map && spinSpeedRef.current > 0 && !map.isMoving()) {
+      const canSpin = spinSpeedRef.current > 0
+        && (introStartedAt.current !== null || (map && !map.isMoving()));
+      if (map && canSpin) {
         const center = map.getCenter();
         map.setCenter([center.lng - spinSpeedRef.current * dt, center.lat]);
       }

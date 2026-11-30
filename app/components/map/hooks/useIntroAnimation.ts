@@ -40,9 +40,11 @@ export function useIntroAnimation({
     suppressZoomStopRef.current = true;
     map.stop();
     map.setZoom(INTRO_START_ZOOM);
-    spinTargetRef.current = 0;
-    spinSpeedRef.current = 0;
     introStartedAt.current = -1;
+
+    spinTargetRef.current = SPIN_DEG_PER_SEC;
+    spinSpeedRef.current = SPIN_DEG_PER_SEC;
+    kickSpinLoopRef.current?.();
 
     const finishIntro = () => {
       if (cancelled) return;
