@@ -15,6 +15,9 @@ export type BookAPIRequest = {
 
 export type Book = BookRequest & UUIDPrimaryKey
 
+/** Random book payload includes whether another book exists at the location. */
+export type RandomBook = Book & { canShuffle: boolean };
+
 export type LocationLevel = 'country' | 'state' | 'region';
 
 export type LocationRequest = {
