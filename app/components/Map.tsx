@@ -6,6 +6,7 @@ import type { MapRef } from 'react-map-gl/mapbox';
 import { LngLatBounds } from 'mapbox-gl';
 import type { FillLayerSpecification, Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import './Map.css';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 
@@ -44,7 +45,6 @@ const FOCUS_EDGE_FRAC = 0.14;
 const EMPTY_COUNTRY_FILTER: FillLayerSpecification['filter'] = ['==', ['get', 'iso_3166_1'], ''];
 const EMPTY_STATE_FILTER: FillLayerSpecification['filter'] = ['==', ['get', 'iso_3166_2'], ''];
 
-/** Contiguous US — full geometry includes AK/HI and pulls fitBounds north. */
 const FOCUS_BOUNDS_OVERRIDES: Record<string, [[number, number], [number, number]]> = {
   US: [[-124.8, 24.4], [-66.9, 49.4]],
 };
@@ -83,7 +83,6 @@ const bookFocusLayout = (map: MapboxMap) => {
   };
 };
 
-/** Focus camera on a location; returns the unpadded center used for exit re-center. */
 const focusLocation = (
   map: MapboxMap,
   code: string,
@@ -206,7 +205,6 @@ const buildHighlightLayers = (
   return { countries, states };
 };
 
-/** Dual-slot crossfade so the previous highlight eases out while the next eases in. */
 function useCrossfadeSlots(activeCode: string | null, fadeMs: number) {
   const [slots, setSlots] = useState<(HighlightSlot | null)[]>([null, null]);
   const activeRef = useRef<string | null>(null);
@@ -339,8 +337,7 @@ export default function WorldMap({ activeLocations }: Props) {
   const lockMinZoom = useCallback(() => {
     const map = mapRef.current?.getMap();
     if (!map) return;
-    // setMinZoom / clamp can emit zoomstart — don't treat that as user zoom.
-    suppressZoomStopRef.current = true;
+        suppressZoomStopRef.current = true;
     map.setMinZoom(INTRO_MIN_ZOOM);
     if (map.getZoom() < INTRO_MIN_ZOOM) map.setZoom(INTRO_MIN_ZOOM);
     requestAnimationFrame(() => {
@@ -435,12 +432,10 @@ export default function WorldMap({ activeLocations }: Props) {
       }
     }
 
-    // Wash basemap land so selection reads clearly (country layer is book-locations only).
     if (!map.isStyleLoaded() || !map.getLayer('land')) return;
     try {
       map.setPaintProperty('land', 'fill-color', selectedCode ? LAND_DIM_COLOR : LAND_COLOR);
     } catch {
-      // Paint can be briefly unavailable during camera animations.
     }
   }, [selectedCode]);
 
@@ -465,7 +460,6 @@ export default function WorldMap({ activeLocations }: Props) {
         return;
       }
 
-      // Don't rewrite center while the user pans or intro ease runs.
       if (map && spinSpeedRef.current > 0 && !map.isMoving()) {
         const center = map.getCenter();
         map.setCenter([center.lng - spinSpeedRef.current * dt, center.lat]);
@@ -509,7 +503,6 @@ export default function WorldMap({ activeLocations }: Props) {
       window.clearInterval(idleTimer);
       if (spinRaf.current !== null) {
         cancelAnimationFrame(spinRaf.current);
-        // Clear so Strict Mode remount restarts the loop.
         spinRaf.current = null;
       }
       lastSpinTs.current = null;
@@ -637,8 +630,7 @@ export default function WorldMap({ activeLocations }: Props) {
       }
     });
 
-    // First grab/click: stop spin immediately so setCenter isn't fighting the gesture.
-    const onPointerEngage = () => {
+        const onPointerEngage = () => {
       lastActivityRef.current = performance.now();
       introStartedAt.current = null;
       spinTargetRef.current = 0;
@@ -661,8 +653,7 @@ export default function WorldMap({ activeLocations }: Props) {
     setMapReady(true);
   }, []);
 
-  // Grow-in after canvas is visible — RAF + setZoom only so spin setCenter can't fight it.
-  useEffect(() => {
+    useEffect(() => {
     if (!mapReady) return;
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -676,7 +667,7 @@ export default function WorldMap({ activeLocations }: Props) {
     map.setZoom(INTRO_START_ZOOM);
     spinTargetRef.current = 0;
     spinSpeedRef.current = 0;
-    introStartedAt.current = -1; // pending/running — blocks zoomstop
+    introStartedAt.current = -1;
 
     const finishIntro = () => {
       if (cancelled) return;
