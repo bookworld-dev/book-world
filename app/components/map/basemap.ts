@@ -1,38 +1,39 @@
 import type { Map as MapboxMap } from 'mapbox-gl';
-import { LAND_COLOR, OCEAN_COLOR } from './constants';
+import { LAND_COLOR, LAND_DIM_COLOR, OCEAN_COLOR } from './constants';
 
-export const hideBasemapLabels = (map: MapboxMap) => {
-  const style = map.getStyle();
-  if (!style?.layers) return;
-  for (const layer of style.layers) {
-    if (layer.type === 'symbol') {
-      map.setLayoutProperty(layer.id, 'visibility', 'none');
-    }
-  }
+const WATER_LAYERS = ['water', 'water-shadow'];
+
+const TRANSPARENT_FOG = {
+  color: 'rgba(255, 255, 255, 0)',
+  'high-color': 'rgba(255, 255, 255, 0)',
+  'horizon-blend': 0.015,
+  'space-color': 'rgba(255, 255, 255, 0)',
+  'star-intensity': 0,
+};
+
+const hideBasemapLabels = (map: MapboxMap) =>
+  map.getStyle()?.layers
+    ?.filter((layer) => layer.type === 'symbol')
+    .forEach((layer) => map.setLayoutProperty(layer.id, 'visibility', 'none'));
+
+const paintBasemapLayer = (map: MapboxMap, { id, type }: { id: string; type: string }) => {
+  if (type === 'background') map.setPaintProperty(id, 'background-opacity', 0);
+  if (type === 'fill' && id === 'land') map.setPaintProperty(id, 'fill-color', LAND_COLOR);
+  if (type === 'fill' && WATER_LAYERS.includes(id)) map.setPaintProperty(id, 'fill-color', OCEAN_COLOR);
 };
 
 export const configureGlobeBasemap = (map: MapboxMap) => {
   map.setProjection('globe');
-  map.setFog({
-    color: 'rgba(255, 255, 255, 0)',
-    'high-color': 'rgba(255, 255, 255, 0)',
-    'horizon-blend': 0.015,
-    'space-color': 'rgba(255, 255, 255, 0)',
-    'star-intensity': 0,
-  });
-
+  map.setFog(TRANSPARENT_FOG);
   hideBasemapLabels(map);
   map.on('styledata', () => hideBasemapLabels(map));
+  map.getStyle().layers.forEach((layer) => paintBasemapLayer(map, layer));
+};
 
-  map.getStyle().layers.forEach((layer) => {
-    if (layer.type === 'background') {
-      map.setPaintProperty(layer.id, 'background-opacity', 0);
-    }
-    if (layer.type === 'fill' && layer.id === 'land') {
-      map.setPaintProperty(layer.id, 'fill-color', LAND_COLOR);
-    }
-    if (layer.type === 'fill' && (layer.id === 'water' || layer.id === 'water-shadow')) {
-      map.setPaintProperty(layer.id, 'fill-color', OCEAN_COLOR);
-    }
-  });
+export const tintLand = (map: MapboxMap, dimmed: boolean) => {
+  if (!map.isStyleLoaded() || !map.getLayer('land')) return;
+  try {
+    map.setPaintProperty('land', 'fill-color', dimmed ? LAND_DIM_COLOR : LAND_COLOR);
+  } catch {
+  }
 };

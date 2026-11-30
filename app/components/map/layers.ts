@@ -1,112 +1,117 @@
-import type { FillLayerSpecification } from 'mapbox-gl';
+import type { ExpressionSpecification, FillLayerSpecification } from 'mapbox-gl';
 import {
   COUNTRY_COLOR,
+  COUNTRY_LAYER_ID,
   DIM_FILL_OPACITY,
   DIM_TRANSITION_MS,
-  HOVER_COLOR,
+  HIGHLIGHT_COLOR,
+  OUTLINE_COLOR,
+  SELECTED_OUTLINE_COLOR,
   STATE_COLOR,
+  STATE_LAYER_ID,
   ZOOM_THRESHOLD,
 } from './constants';
-import { countryFilterFor, isCountryCode } from './geo';
+import { WORLDVIEW_FILTER, countryFilterFor, isCountryCode, stateFilterFor } from './geo';
 import type { HighlightSlot } from './types';
 
-const EMPTY_COUNTRY_FILTER: FillLayerSpecification['filter'] = ['==', ['get', 'iso_3166_1'], ''];
-const EMPTY_STATE_FILTER: FillLayerSpecification['filter'] = ['==', ['get', 'iso_3166_2'], ''];
+type FillPaint = NonNullable<FillLayerSpecification['paint']>;
 
-const highlightPaint = (opacity: number, fadeMs: number, outline: string) => ({
-  'fill-color': HOVER_COLOR,
+export type LayerGroup = { countries: FillLayerSpecification[]; states: FillLayerSpecification[] };
+
+export type MapLayers = {
+  country: FillLayerSpecification;
+  state: FillLayerSpecification;
+  selection: LayerGroup;
+  hover: LayerGroup;
+};
+
+const SOURCES = {
+  countries: { source: 'country-boundaries', 'source-layer': 'country_boundaries' },
+  states: { source: 'states', 'source-layer': 'regions', minzoom: ZOOM_THRESHOLD },
+};
+
+const fillLayer = (
+  id: string,
+  source: keyof typeof SOURCES,
+  filter: ExpressionSpecification,
+  paint: FillPaint,
+  zoom: { maxzoom?: number } = {},
+): FillLayerSpecification => ({ id, type: 'fill', ...SOURCES[source], filter, paint, ...zoom });
+
+const fillPaint = (color: string, opacity: number, fadeMs: number, outline: string): FillPaint => ({
+  'fill-color': color,
   'fill-opacity': opacity,
   'fill-opacity-transition': { duration: fadeMs, delay: 0 },
   'fill-outline-color': outline,
+});
+
+const basePaint = (color: string, dimmed: boolean) =>
+  fillPaint(color, dimmed ? DIM_FILL_OPACITY : 1, DIM_TRANSITION_MS, OUTLINE_COLOR);
+
+export const buildCountryLayer = (codes: string[], dimmed: boolean) =>
+  fillLayer(
+    COUNTRY_LAYER_ID,
+    'countries',
+    ['all', ['in', ['get', 'iso_3166_1'], ['literal', codes]], WORLDVIEW_FILTER],
+    basePaint(COUNTRY_COLOR, dimmed),
+  );
+
+export const buildStateLayer = (codes: string[], dimmed: boolean) =>
+  fillLayer(
+    STATE_LAYER_ID,
+    'states',
+    ['in', ['get', 'iso_3166_2'], ['literal', codes]],
+    basePaint(STATE_COLOR, dimmed),
+  );
+
+const splitCode = (code: string | null) => ({
+  country: code && isCountryCode(code) ? code : null,
+  state: code && !isCountryCode(code) ? code : null,
 });
 
 export const buildHighlightLayers = (
   prefix: string,
   slots: (HighlightSlot | null)[],
   fadeMs: number,
-  includeParentCountry: boolean,
-) => {
-  const outline = includeParentCountry ? 'rgba(100, 140, 80, 0.35)' : 'rgba(100, 140, 80, 0.2)';
-  const countries: FillLayerSpecification[] = [];
-  const states: FillLayerSpecification[] = [];
+  withParentCountry: boolean,
+): LayerGroup => {
+  const outline = withParentCountry ? SELECTED_OUTLINE_COLOR : OUTLINE_COLOR;
+  const paint = (code: string | null, opacity: number) =>
+    fillPaint(HIGHLIGHT_COLOR, code ? opacity : 0, fadeMs, outline);
 
-  for (const index of [0, 1] as const) {
-    const slot = slots[index];
-    const countryCode = slot && isCountryCode(slot.code) ? slot.code : null;
-    const stateCode = slot && !isCountryCode(slot.code) ? slot.code : null;
-    const parentCountry = includeParentCountry && stateCode ? stateCode.split('-')[0] : null;
+  const perSlot = slots.map((slot, index) => {
+    const { country, state } = splitCode(slot?.code ?? null);
+    const parent = state ? state.split('-')[0] : null;
     const opacity = slot?.opacity ?? 0;
 
-    countries.push({
-      id: `${prefix}-countries-${index}`,
-      type: 'fill',
-      source: 'country-boundaries',
-      'source-layer': 'country_boundaries',
-      filter: countryCode ? countryFilterFor(countryCode) : EMPTY_COUNTRY_FILTER,
-      paint: highlightPaint(countryCode ? opacity : 0, fadeMs, outline),
-    });
+    const countryLayer = fillLayer(
+      `${prefix}-countries-${index}`,
+      'countries',
+      countryFilterFor(country ?? ''),
+      paint(country, opacity),
+    );
+    const parentLayer = fillLayer(
+      `${prefix}-countries-parent-${index}`,
+      'countries',
+      countryFilterFor(parent ?? ''),
+      paint(parent, opacity),
+      { maxzoom: ZOOM_THRESHOLD },
+    );
+    const stateLayer = fillLayer(
+      `${prefix}-states-${index}`,
+      'states',
+      stateFilterFor(state ?? ''),
+      paint(state, opacity),
+    );
 
-    if (includeParentCountry) {
-      countries.push({
-        id: `${prefix}-countries-parent-${index}`,
-        type: 'fill',
-        source: 'country-boundaries',
-        'source-layer': 'country_boundaries',
-        maxzoom: ZOOM_THRESHOLD,
-        filter: parentCountry ? countryFilterFor(parentCountry) : EMPTY_COUNTRY_FILTER,
-        paint: highlightPaint(parentCountry ? opacity : 0, fadeMs, outline),
-      });
-    }
+    return {
+      countries: withParentCountry ? [countryLayer, parentLayer] : [countryLayer],
+      states: [stateLayer],
+    };
+  });
 
-    states.push({
-      id: `${prefix}-states-${index}`,
-      type: 'fill',
-      source: 'states',
-      'source-layer': 'regions',
-      minzoom: ZOOM_THRESHOLD,
-      filter: stateCode ? ['==', ['get', 'iso_3166_2'], stateCode] : EMPTY_STATE_FILTER,
-      paint: highlightPaint(stateCode ? opacity : 0, fadeMs, outline),
-    });
-  }
-
-  return { countries, states };
+  return {
+    countries: perSlot.flatMap((group) => group.countries),
+    states: perSlot.flatMap((group) => group.states),
+  };
 };
-
-export const buildCountryLayer = (
-  countryCodes: string[],
-  dimCountries: boolean,
-): FillLayerSpecification => ({
-  id: 'countries-fill',
-  type: 'fill',
-  source: 'country-boundaries',
-  'source-layer': 'country_boundaries',
-  filter: [
-    'all',
-    ['in', ['get', 'iso_3166_1'], ['literal', countryCodes]],
-    ['any', ['==', ['get', 'worldview'], 'all'], ['in', 'US', ['get', 'worldview']]],
-  ],
-  paint: {
-    'fill-color': COUNTRY_COLOR,
-    'fill-opacity': dimCountries ? DIM_FILL_OPACITY : 1,
-    'fill-opacity-transition': { duration: DIM_TRANSITION_MS, delay: 0 },
-    'fill-outline-color': 'rgba(100, 140, 80, 0.2)',
-  },
-});
-
-export const buildStateLayer = (
-  stateCodes: string[],
-  dimStates: boolean,
-): FillLayerSpecification => ({
-  id: 'states-fill',
-  type: 'fill',
-  source: 'states',
-  'source-layer': 'regions',
-  minzoom: ZOOM_THRESHOLD,
-  filter: ['in', ['get', 'iso_3166_2'], ['literal', stateCodes]],
-  paint: {
-    'fill-color': STATE_COLOR,
-    'fill-opacity': dimStates ? DIM_FILL_OPACITY : 1,
-    'fill-opacity-transition': { duration: DIM_TRANSITION_MS, delay: 0 },
-    'fill-outline-color': 'rgba(100, 140, 80, 0.2)',
-  },
-});

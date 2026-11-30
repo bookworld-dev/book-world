@@ -1,46 +1,27 @@
 import { Layer, Source } from 'react-map-gl/mapbox';
-import type { FillLayerSpecification } from 'mapbox-gl';
 import { REGIONS_TILESET } from './constants';
-
-type LayerGroup = {
-  countries: FillLayerSpecification[];
-  states: FillLayerSpecification[];
-};
+import type { MapLayers } from './layers';
 
 type Props = {
-  countryLayer: FillLayerSpecification;
-  stateLayer: FillLayerSpecification;
-  selectionLayers: LayerGroup;
-  hoverLayers: LayerGroup;
+  layers: MapLayers;
 };
 
-export default function MapVectorSources({
-  countryLayer,
-  stateLayer,
-  selectionLayers,
-  hoverLayers,
-}: Props) {
-  return (
-    <>
-      <Source id="country-boundaries" type="vector" url="mapbox://mapbox.country-boundaries-v1">
-        <Layer {...countryLayer} />
-        {selectionLayers.countries.map((layer) => (
-          <Layer key={layer.id} {...layer} />
-        ))}
-        {hoverLayers.countries.map((layer) => (
-          <Layer key={layer.id} {...layer} />
-        ))}
-      </Source>
+const MapVectorSources = ({ layers }: Props) => (
+  <>
+    <Source id="country-boundaries" type="vector" url="mapbox://mapbox.country-boundaries-v1">
+      <Layer {...layers.country} />
+      {[...layers.selection.countries, ...layers.hover.countries].map((layer) => (
+        <Layer key={layer.id} {...layer} />
+      ))}
+    </Source>
 
-      <Source id="states" type="vector" url={`mapbox://${REGIONS_TILESET}`}>
-        <Layer {...stateLayer} />
-        {selectionLayers.states.map((layer) => (
-          <Layer key={layer.id} {...layer} />
-        ))}
-        {hoverLayers.states.map((layer) => (
-          <Layer key={layer.id} {...layer} />
-        ))}
-      </Source>
-    </>
-  );
-}
+    <Source id="states" type="vector" url={`mapbox://${REGIONS_TILESET}`}>
+      <Layer {...layers.state} />
+      {[...layers.selection.states, ...layers.hover.states].map((layer) => (
+        <Layer key={layer.id} {...layer} />
+      ))}
+    </Source>
+  </>
+);
+
+export default MapVectorSources;

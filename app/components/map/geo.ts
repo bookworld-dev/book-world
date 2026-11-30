@@ -1,63 +1,56 @@
 import { LngLatBounds } from 'mapbox-gl';
-import type { FillLayerSpecification, Map as MapboxMap } from 'mapbox-gl';
+import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl';
 import {
   COUNTRY_FOCUS_MAX_ZOOM,
   COUNTRY_FOCUS_ZOOM,
   FOCUS_BOUNDS_OVERRIDES,
   FOCUS_DURATION_MS,
   FOCUS_EDGE_FRAC,
+  STATE_FOCUS_MAX_ZOOM,
+  STATE_FOCUS_ZOOM,
 } from './constants';
+import type { BoundsTuple, LngLatTuple } from './types';
 
 export const isCountryCode = (code: string) => !code.includes('-');
+
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export const countryFilterFor = (code: string): FillLayerSpecification['filter'] => [
+const FOCUS_EASE = { duration: FOCUS_DURATION_MS, easing: easeOutCubic, essential: true };
+const NO_PADDING = { top: 0, bottom: 0, left: 0, right: 0 };
+
+export const WORLDVIEW_FILTER: ExpressionSpecification = [
+  'any',
+  ['==', ['get', 'worldview'], 'all'],
+  ['in', 'US', ['get', 'worldview']],
+];
+
+export const countryFilterFor = (code: string): ExpressionSpecification => [
   'all',
   ['==', ['get', 'iso_3166_1'], code],
-  ['any', ['==', ['get', 'worldview'], 'all'], ['in', 'US', ['get', 'worldview']]],
+  WORLDVIEW_FILTER,
 ];
 
-export const extendBounds = (bounds: LngLatBounds, coordinates: unknown): void => {
+export const stateFilterFor = (code: string): ExpressionSpecification => [
+  '==',
+  ['get', 'iso_3166_2'],
+  code,
+];
+
+export const boundsCenter = ([[west, south], [east, north]]: BoundsTuple): LngLatTuple => [
+  (west + east) / 2,
+  (south + north) / 2,
+];
+
+const extendBounds = (bounds: LngLatBounds, coordinates: unknown): void => {
   if (!Array.isArray(coordinates) || coordinates.length === 0) return;
   if (typeof coordinates[0] === 'number') {
-    bounds.extend(coordinates as [number, number]);
+    bounds.extend(coordinates as LngLatTuple);
     return;
   }
-  for (const part of coordinates) extendBounds(bounds, part);
+  coordinates.forEach((part) => extendBounds(bounds, part));
 };
 
-export const boundsCenter = (bounds: [[number, number], [number, number]]): [number, number] => [
-  (bounds[0][0] + bounds[1][0]) / 2,
-  (bounds[0][1] + bounds[1][1]) / 2,
-];
-
-const focusLayout = (map: MapboxMap) => {
-  const w = map.getContainer().clientWidth;
-  const h = map.getContainer().clientHeight;
-  const edgeX = Math.round(w * FOCUS_EDGE_FRAC);
-  const edgeY = Math.round(h * FOCUS_EDGE_FRAC);
-  return {
-    offset: [0, 0] as [number, number],
-    padding: { top: edgeY, bottom: edgeY, left: edgeX, right: edgeX },
-  };
-};
-
-export const focusLocation = (
-  map: MapboxMap,
-  code: string,
-  isCountry: boolean,
-  fallback: { lng: number; lat: number },
-): [number, number] => {
-  map.stop();
-  const { offset, padding } = focusLayout(map);
-  const easeOpts = { duration: FOCUS_DURATION_MS, easing: easeOutCubic, essential: true };
-
-  const boundsOverride = FOCUS_BOUNDS_OVERRIDES[code];
-  if (boundsOverride) {
-    map.fitBounds(boundsOverride, { padding, maxZoom: COUNTRY_FOCUS_MAX_ZOOM, ...easeOpts });
-    return boundsCenter(boundsOverride);
-  }
-
+const sourceBounds = (map: MapboxMap, code: string, isCountry: boolean): BoundsTuple | null => {
   const features = isCountry
     ? map.querySourceFeatures('country-boundaries', {
         sourceLayer: 'country_boundaries',
@@ -65,32 +58,58 @@ export const focusLocation = (
       })
     : map.querySourceFeatures('states', {
         sourceLayer: 'regions',
-        filter: ['==', ['get', 'iso_3166_2'], code],
+        filter: stateFilterFor(code),
       });
 
   const bounds = new LngLatBounds();
-  for (const feature of features) {
-    if (feature.geometry.type !== 'Point' && 'coordinates' in feature.geometry) {
-      extendBounds(bounds, feature.geometry.coordinates);
+  features.forEach(({ geometry }) => {
+    if (geometry.type !== 'Point' && 'coordinates' in geometry) {
+      extendBounds(bounds, geometry.coordinates);
     }
-  }
+  });
+  return bounds.isEmpty() ? null : (bounds.toArray() as BoundsTuple);
+};
 
-  if (!bounds.isEmpty()) {
+const focusPadding = (map: MapboxMap) => {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const x = Math.round(clientWidth * FOCUS_EDGE_FRAC);
+  const y = Math.round(clientHeight * FOCUS_EDGE_FRAC);
+  return { top: y, bottom: y, left: x, right: x };
+};
+
+export const focusLocation = (
+  map: MapboxMap,
+  code: string,
+  isCountry: boolean,
+  fallback: { lng: number; lat: number },
+): LngLatTuple => {
+  map.stop();
+  const bounds = FOCUS_BOUNDS_OVERRIDES[code] ?? sourceBounds(map, code, isCountry);
+
+  if (bounds) {
     map.fitBounds(bounds, {
-      padding,
-      maxZoom: isCountry ? COUNTRY_FOCUS_MAX_ZOOM : 6.0,
-      ...easeOpts,
+      padding: focusPadding(map),
+      maxZoom: isCountry ? COUNTRY_FOCUS_MAX_ZOOM : STATE_FOCUS_MAX_ZOOM,
+      ...FOCUS_EASE,
     });
-    const c = bounds.getCenter();
-    return [c.lng, c.lat];
+    return boundsCenter(bounds);
   }
 
-  const center: [number, number] = [fallback.lng, fallback.lat];
+  const center: LngLatTuple = [fallback.lng, fallback.lat];
   map.easeTo({
     center,
-    zoom: Math.max(map.getZoom(), isCountry ? COUNTRY_FOCUS_ZOOM : 5.8),
-    offset,
-    ...easeOpts,
+    zoom: Math.max(map.getZoom(), isCountry ? COUNTRY_FOCUS_ZOOM : STATE_FOCUS_ZOOM),
+    ...FOCUS_EASE,
   });
   return center;
+};
+
+export const recenterGlobe = (map: MapboxMap, center: LngLatTuple | null) => {
+  map.stop();
+  map.easeTo({
+    center: center ?? map.getCenter(),
+    zoom: map.getZoom(),
+    padding: NO_PADDING,
+    ...FOCUS_EASE,
+  });
 };
