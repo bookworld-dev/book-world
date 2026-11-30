@@ -16,16 +16,20 @@ const toBook = (row: BookDBRow): Book => ({
   description: row.description ?? undefined,
 });
 
-export const getRandomBookByLocation = async (location: Location): Promise<Book> => {
+export const getRandomBookByLocation = async (
+  location: Location,
+  excludeId?: string,
+): Promise<Book> => {
   const result = await getDb().query(
     `
     SELECT b.id, b.title, b.author, b.description
     FROM books b
     JOIN book_locations bl ON bl.book_id = b.id
     WHERE bl.location_id = $1
+      AND ($2::uuid IS NULL OR b.id <> $2)
     ORDER BY RANDOM()
     LIMIT 1;
-    `, [location.id]
+    `, [location.id, excludeId ?? null]
   );
 
   if (result.rows.length <= 0) throw new BookNotFoundError();
@@ -43,6 +47,18 @@ export const getBooksByLocationId = async (locationId: string): Promise<Book[]> 
   );
 
   return result.rows.map(toBook);
+};
+
+export const countBooksByLocationId = async (locationId: string): Promise<number> => {
+  const result = await getDb().query(
+    `
+    SELECT COUNT(*)::int AS count
+    FROM book_locations
+    WHERE location_id = $1;
+    `,
+    [locationId],
+  );
+  return result.rows[0]?.count ?? 0;
 };
 
 export const createBook = async (id: string, bookReq: BookRequest): Promise<Book> => {

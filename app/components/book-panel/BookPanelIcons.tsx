@@ -16,6 +16,13 @@ const Icon = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
+export const RetryIcon = () => (
+  <Icon>
+    <path d="M21 12a9 9 0 1 1-2.6-6.3" />
+    <path d="M21 3v6h-6" />
+  </Icon>
+);
+
 export const PlusIcon = () => (
   <Icon>
     <path d="M12 5v14" />

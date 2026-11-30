@@ -1,8 +1,11 @@
-import { Book, BookAPIRequest } from "@/app/lib/types";
+import { Book, BookAPIRequest, RandomBook } from "@/app/lib/types";
 import * as bookService from "../../lib/services/book.service";
 
-export const getRandomBookByLocationCode = async (locationCode: string): Promise<Book> => {
-  return await bookService.getRandomBookByLocationCode(locationCode);
+export const getRandomBookByLocationCode = async (
+  locationCode: string,
+  excludeId?: string,
+): Promise<RandomBook> => {
+  return await bookService.getRandomBookByLocationCode(locationCode, excludeId);
 }
 
 export const getBooksByLocationId = async (locationId: string): Promise<Book[]> => {

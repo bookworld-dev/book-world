@@ -1,25 +1,28 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { getRandomBookByLocation } from '@/app/lib/api/book.api';
-import type { Book } from '@/app/lib/types';
+import type { RandomBook } from '@/app/lib/types';
 import { fetchWithCover, wait } from '../utils';
 
 const EXIT_MS = 420;
 
 type Status = 'loading' | 'ready' | 'exiting' | 'error';
 
+const fetchAnotherBook = (locationCode: string, currentId: string) =>
+  getRandomBookByLocation(locationCode, currentId).catch(() => getRandomBookByLocation(locationCode));
+
 export const useBookTransition = (locationCode: string, onTransitionStart: () => void) => {
-  const [book, setBook] = useState<Book | null>(null);
+  const [book, setBook] = useState<RandomBook | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [bookKey, setBookKey] = useState(0);
   const latestRequest = useRef(0);
 
-  const present = (next: Book | null) => {
+  const present = (next: RandomBook | null) => {
     setBook(next);
     setStatus(next ? 'ready' : 'error');
     if (next) setBookKey((key) => key + 1);
   };
 
-  const transition = async (fetchBook: () => Promise<Book>) => {
+  const transition = async (fetchBook: () => Promise<RandomBook>) => {
     const request = ++latestRequest.current;
     const exitFirst = book !== null;
     onTransitionStart();
@@ -40,5 +43,9 @@ export const useBookTransition = (locationCode: string, onTransitionStart: () =>
     return () => window.clearTimeout(id);
   }, [locationCode]);
 
-  return { book, status, bookKey };
+  const shuffle = () => {
+    if (book && status !== 'exiting') void transition(() => fetchAnotherBook(locationCode, book.id));
+  };
+
+  return { book, status, bookKey, canShuffle: book?.canShuffle ?? false, shuffle };
 };
