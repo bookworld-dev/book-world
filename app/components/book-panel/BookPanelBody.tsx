@@ -1,0 +1,68 @@
+import type { RefObject } from 'react';
+import type { Book } from '@/app/lib/types';
+import { generateCoverUrl } from '@/app/lib/utils/cover';
+import { PlusIcon } from './BookPanelIcons';
+import BookPanelDescription from './BookPanelDescription';
+import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
+import { useEnterAnimation } from './hooks/useEnterAnimation';
+import type { ExpandVisual } from './types';
+import { cx } from './utils';
+
+type Props = {
+  book: Book;
+  exiting: boolean;
+  expand: ExpandVisual;
+  expanded: boolean;
+  previewRef: RefObject<HTMLDivElement | null>;
+  detailsInnerRef: RefObject<HTMLDivElement | null>;
+  onReadMore: () => void;
+};
+
+const BookPanelBody = ({ book, exiting, expand, expanded, previewRef, detailsInnerRef, onReadMore }: Props) => {
+  const entering = useEnterAnimation();
+  const { truncated, previewTextRef } = useDescriptionTruncation();
+  const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
+
+  return (
+    <div className={cx('book-panel-body', entering && 'is-entering')}>
+      <img
+        className="book-panel-cover book-fade book-fade-cover"
+        src={generateCoverUrl(book.id)}
+        alt={book.title}
+      />
+      <div className="book-panel-meta book-fade book-fade-title">
+        <div className="book-panel-meta-text">
+          <p className="book-title">{book.title}</p>
+          <p className="book-author">{book.author}</p>
+        </div>
+        {truncated && (
+          <div className="book-panel-actions">
+            <button
+              type="button"
+              className="book-panel-icon-btn"
+              onClick={onReadMore}
+              aria-label="Read more"
+              disabled={expandBusy}
+            >
+              <PlusIcon />
+            </button>
+          </div>
+        )}
+      </div>
+      {book.description && (
+        <BookPanelDescription
+          description={book.description}
+          truncated={truncated}
+          expand={expand}
+          expandBusy={expandBusy}
+          previewTextRef={previewTextRef}
+          previewRef={previewRef}
+          detailsInnerRef={detailsInnerRef}
+          onReadMore={onReadMore}
+        />
+      )}
+    </div>
+  );
+};
+
+export default BookPanelBody;

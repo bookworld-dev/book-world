@@ -36,6 +36,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  const [readingMore, setReadingMore] = useState(false);
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
@@ -45,7 +46,13 @@ const WorldMap = ({ activeLocations }: Props) => {
 
   const select = useCallback((code: string | null) => {
     noteActivity();
+    setReadingMore(false);
     setSelectedCode(code);
+  }, [noteActivity]);
+
+  const onExpandedChange = useCallback((expanded: boolean) => {
+    noteActivity();
+    setReadingMore(expanded);
   }, [noteActivity]);
 
   const onClick = useCallback((e: MapMouseEvent) => {
@@ -101,11 +108,17 @@ const WorldMap = ({ activeLocations }: Props) => {
 
       {hover?.name && !selectedCode && <MapHoverLabel hover={hover} />}
 
+      <div
+        className={`map-frost-overlay${readingMore ? ' is-active' : ''}`}
+        onClick={() => setReadingMore(false)}
+      />
+
       {selectedCode && (
-        <>
-          <div className="book-panel-backdrop" onClick={() => select(null)} />
-          <BookDetails locationCode={selectedCode} onClose={() => select(null)} />
-        </>
+        <BookDetails
+          locationCode={selectedCode}
+          expanded={readingMore}
+          onExpandedChange={onExpandedChange}
+        />
       )}
     </div>
   );
