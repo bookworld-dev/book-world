@@ -1,5 +1,6 @@
 import { LngLatBounds } from 'mapbox-gl';
 import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl';
+import { getCountryCenter } from '@/app/lib/countries';
 import type { BoundsTuple, LngLatTuple } from './types';
 
 const FOCUS_DURATION_MS = 1400;
@@ -8,6 +9,8 @@ const COUNTRY_FOCUS_ZOOM = 5.2;
 const COUNTRY_FOCUS_MAX_ZOOM = 5.8;
 const STATE_FOCUS_ZOOM = 5.8;
 const STATE_FOCUS_MAX_ZOOM = 6;
+const PREVIEW_ZOOM = 2.55;
+const PREVIEW_DURATION_MS = 750;
 const FOCUS_BOUNDS_OVERRIDES: Record<string, BoundsTuple> = {
   US: [[-124.8, 24.4], [-66.9, 49.4]],
 };
@@ -69,6 +72,28 @@ const sourceBounds = (map: MapboxMap, code: string, isCountry: boolean): BoundsT
     }
   });
   return bounds.isEmpty() ? null : (bounds.toArray() as BoundsTuple);
+};
+
+export const hasFocusBounds = (map: MapboxMap, code: string, isCountry: boolean) =>
+  Boolean(FOCUS_BOUNDS_OVERRIDES[code] ?? sourceBounds(map, code, isCountry));
+
+export const countryCenter = (code: string): LngLatTuple | null => {
+  const override = FOCUS_BOUNDS_OVERRIDES[code];
+  return override ? boundsCenter(override) : getCountryCenter(code);
+};
+
+export const previewCountry = (map: MapboxMap, code: string) => {
+  const center = countryCenter(code);
+  if (!center) return;
+  map.stop();
+  map.easeTo({
+    center,
+    zoom: PREVIEW_ZOOM,
+    padding: NO_PADDING,
+    duration: PREVIEW_DURATION_MS,
+    easing: easeOutCubic,
+    essential: true,
+  });
 };
 
 const focusPadding = (map: MapboxMap) => {

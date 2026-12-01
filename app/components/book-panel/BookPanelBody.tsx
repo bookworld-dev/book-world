@@ -6,7 +6,7 @@ import BookPanelDescription from './BookPanelDescription';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
 import type { ExpandVisual } from './types';
-import { cx } from './utils';
+import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   book: Book;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap } from 'mapbox-gl';
 import { INTRO_START_ZOOM } from '../constants';
@@ -88,6 +88,7 @@ export const useGlobeMotion = (
   selectedCode: string | null,
 ) => {
   const motion = useRef<Motion>(createMotion());
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     motion.current.selected = selectedCode !== null;
@@ -108,6 +109,7 @@ export const useGlobeMotion = (
 
   const haltSpin = useCallback(() => {
     motion.current.intro = false;
+    setIntroDone(true);
     stopSpin(true);
     const map = mapRef.current?.getMap();
     if (map) withQuietZoom(motion.current, () => clampMinZoom(map));
@@ -140,6 +142,7 @@ export const useGlobeMotion = (
 
     const finishIntro = () => {
       state.intro = false;
+      setIntroDone(true);
       map.setMinZoom(INTRO_MIN_ZOOM);
       requestAnimationFrame(() => {
         state.quietZoom = false;
@@ -185,5 +188,5 @@ export const useGlobeMotion = (
     };
   }, [haltSpin, mapReady, mapRef, noteActivity]);
 
-  return { noteActivity, stopSpin, haltSpin, onZoomStart };
+  return { introDone, noteActivity, stopSpin, haltSpin, onZoomStart };
 };

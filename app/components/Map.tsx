@@ -6,11 +6,15 @@ import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './map/map.css';
+import { COUNTRIES } from '@/app/lib/countries';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
+import CountryIndex from './country-index/CountryIndex';
 import { configureGlobeBasemap } from './map/basemap';
 import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
+import { isCountryCode } from './map/geo';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
+import { useCountryIndex } from './map/hooks/useCountryIndex';
 import { useGlobeMotion } from './map/hooks/useGlobeMotion';
 import { useLocationLayers } from './map/hooks/useLocationLayers';
 import { useMapHover } from './map/hooks/useMapHover';
@@ -40,8 +44,7 @@ const WorldMap = ({ activeLocations }: Props) => {
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
-  const layers = useLocationLayers(locations, selectedCode, hover?.code ?? null);
-  const { noteActivity, stopSpin, haltSpin, onZoomStart } = useGlobeMotion(mapRef, mapReady, selectedCode);
+  const { introDone, noteActivity, stopSpin, haltSpin, onZoomStart } = useGlobeMotion(mapRef, mapReady, selectedCode);
   const { focus, releaseWithoutRecenter } = useCountryFocus(mapRef, selectedCode);
 
   const select = useCallback((code: string | null) => {
@@ -49,6 +52,15 @@ const WorldMap = ({ activeLocations }: Props) => {
     setReadingMore(false);
     setSelectedCode(code);
   }, [noteActivity]);
+
+  const { indexHover, onIndexHover, onIndexSelect } = useCountryIndex(
+    mapRef,
+    locations.codes,
+    selectedCode,
+    { noteActivity, stopSpin, haltSpin, select, focus },
+  );
+  const layers = useLocationLayers(locations, selectedCode, indexHover ?? hover?.code ?? null);
+  const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
 
   const onExpandedChange = useCallback((expanded: boolean) => {
     noteActivity();
@@ -120,6 +132,15 @@ const WorldMap = ({ activeLocations }: Props) => {
           onExpandedChange={onExpandedChange}
         />
       )}
+
+      <CountryIndex
+        countries={COUNTRIES}
+        activeCode={indexHover ?? selectedCountry}
+        ready={introDone}
+        hidden={selectedCode !== null}
+        onHover={onIndexHover}
+        onSelect={onIndexSelect}
+      />
     </div>
   );
 };
