@@ -1,8 +1,12 @@
 import { apiDelete, apiFetch } from './api';
-import { Book, BookAPIRequest, BookLocation } from '../types';
+import { Book, BookAPIRequest, BookLocation, RandomBook } from '../types';
 
-export const getRandomBookByLocation = async (location: string): Promise<Book> => {
-  return apiFetch<Book>(`/api/books/random?location=${location}`);
+export const getRandomBookByLocation = async (
+  location: string,
+  excludeId?: string,
+): Promise<RandomBook> => {
+  const params = new URLSearchParams(excludeId ? { location, exclude: excludeId } : { location });
+  return apiFetch<RandomBook>(`/api/books/random?${params}`);
 };
 
 export const searchBooks = async (query: string): Promise<Book[]> => {

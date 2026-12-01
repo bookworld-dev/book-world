@@ -1,11 +1,18 @@
-import { Book, BookAPIRequest, BookLocation } from "@/app/lib/types";
+import { Book, BookAPIRequest, BookLocation, RandomBook } from "@/app/lib/types";
 import * as bookRepo from '../repos/book.repo';
 import * as locationService from './location.service';
 import { uploadCover, deleteCover } from '../storage/cover';
 
-export const getRandomBookByLocationCode = async (locationCode: string): Promise<Book> => {
+export const getRandomBookByLocationCode = async (
+  locationCode: string,
+  excludeId?: string,
+): Promise<RandomBook> => {
   const location = await locationService.getLocationByCode(locationCode);
-  return bookRepo.getRandomBookByLocation(location);
+  const [book, total] = await Promise.all([
+    bookRepo.getRandomBookByLocation(location, excludeId),
+    bookRepo.countBooksByLocationId(location.id),
+  ]);
+  return { ...book, canShuffle: total > 1 };
 }
 
 export const getBooksByLocationId = async (locationId: string): Promise<Book[]> => {

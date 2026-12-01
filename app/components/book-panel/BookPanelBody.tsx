@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { Book } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
-import { PlusIcon } from './BookPanelIcons';
+import { PlusIcon, RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
@@ -10,15 +10,27 @@ import { cx } from './utils';
 
 type Props = {
   book: Book;
+  canShuffle: boolean;
   exiting: boolean;
   expand: ExpandVisual;
   expanded: boolean;
   previewRef: RefObject<HTMLDivElement | null>;
   detailsInnerRef: RefObject<HTMLDivElement | null>;
+  onShuffle: () => void;
   onReadMore: () => void;
 };
 
-const BookPanelBody = ({ book, exiting, expand, expanded, previewRef, detailsInnerRef, onReadMore }: Props) => {
+const BookPanelBody = ({
+  book,
+  canShuffle,
+  exiting,
+  expand,
+  expanded,
+  previewRef,
+  detailsInnerRef,
+  onShuffle,
+  onReadMore,
+}: Props) => {
   const entering = useEnterAnimation();
   const { truncated, previewTextRef } = useDescriptionTruncation();
   const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
@@ -35,17 +47,30 @@ const BookPanelBody = ({ book, exiting, expand, expanded, previewRef, detailsInn
           <p className="book-title">{book.title}</p>
           <p className="book-author">{book.author}</p>
         </div>
-        {truncated && (
+        {(truncated || canShuffle) && (
           <div className="book-panel-actions">
-            <button
-              type="button"
-              className="book-panel-icon-btn"
-              onClick={onReadMore}
-              aria-label="Read more"
-              disabled={expandBusy}
-            >
-              <PlusIcon />
-            </button>
+            {truncated && (
+              <button
+                type="button"
+                className="book-panel-icon-btn"
+                onClick={onReadMore}
+                aria-label="Read more"
+                disabled={expandBusy}
+              >
+                <PlusIcon />
+              </button>
+            )}
+            {canShuffle && (
+              <button
+                type="button"
+                className="book-panel-icon-btn"
+                onClick={onShuffle}
+                aria-label="Show another book"
+                disabled={exiting}
+              >
+                <RetryIcon />
+              </button>
+            )}
           </div>
         )}
       </div>

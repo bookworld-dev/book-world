@@ -13,7 +13,7 @@ type Props = {
 };
 
 const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
-  const { book, status, bookKey } = useBookTransition(locationCode, () => onExpandedChange(false));
+  const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => onExpandedChange(false));
   const { expand, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
   const exiting = status === 'exiting';
   const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
@@ -34,11 +34,13 @@ const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
         <BookPanelBody
           key={bookKey}
           book={book}
+          canShuffle={canShuffle}
           exiting={exiting}
           expand={expand}
           expanded={expanded}
           previewRef={previewRef}
           detailsInnerRef={detailsInnerRef}
+          onShuffle={shuffle}
           onReadMore={() => onExpandedChange(true)}
         />
       )}

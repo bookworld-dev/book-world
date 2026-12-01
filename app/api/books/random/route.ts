@@ -5,8 +5,9 @@ import { BookNotFoundError } from '../../../lib/errors/book.errors';
 export const GET = async (request: NextRequest): Promise<NextResponse> => {
   try {
     const { searchParams } = new URL(request.url);
-    const location = searchParams.get('location')
-    const book = await bookController.getRandomBookByLocationCode(location!);
+    const location = searchParams.get('location');
+    const exclude = searchParams.get('exclude') ?? undefined;
+    const book = await bookController.getRandomBookByLocationCode(location!, exclude);
     return NextResponse.json(book);
   } catch (err) {
     if (err instanceof BookNotFoundError) {
