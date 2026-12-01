@@ -4,9 +4,6 @@ const DETAILS_MARGIN = 14;
 
 type Step = { after: number | 'frame'; run: () => void };
 
-export const cx = (...parts: Array<string | false | null | undefined>) =>
-  parts.filter(Boolean).join(' ');
-
 export const wait = (ms: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 

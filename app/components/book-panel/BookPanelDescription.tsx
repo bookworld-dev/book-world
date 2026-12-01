@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { ExpandVisual } from './types';
-import { cx } from './utils';
+import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   description: string;

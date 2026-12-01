@@ -4,7 +4,7 @@ import './book-panel/book-panel.css';
 import BookPanelBody from './book-panel/BookPanelBody';
 import { useBookExpand } from './book-panel/hooks/useBookExpand';
 import { useBookTransition } from './book-panel/hooks/useBookTransition';
-import { cx } from './book-panel/utils';
+import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   locationCode: string;

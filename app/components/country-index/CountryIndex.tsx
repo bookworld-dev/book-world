@@ -1,4 +1,5 @@
 import type { Country } from '@/app/lib/countries';
+import { cx } from '@/app/lib/utils/cx';
 import './country-index.css';
 
 const MAX_STAGGER = 48;
@@ -11,8 +12,6 @@ type Props = {
   onHover: (code: string | null) => void;
   onSelect: (code: string) => void;
 };
-
-const cx = (...parts: Array<string | false>) => parts.filter(Boolean).join(' ');
 
 const CountryIndex = ({ countries, activeCode, ready, hidden, onHover, onSelect }: Props) => {
   const inactive = hidden || !ready;
