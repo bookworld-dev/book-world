@@ -146,6 +146,7 @@
   font: inherit;
   font-size: var(--country-search-size);
   text-align: right;
+  text-transform: capitalize;
   outline: none;
   opacity: 0;
   transition:
