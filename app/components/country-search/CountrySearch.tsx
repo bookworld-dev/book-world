@@ -37,6 +37,7 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const results = searchCountries(countries, query);
 
   const close = () => {
@@ -59,6 +60,10 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') close();
     if (e.key === 'Enter' && results[0]) choose(results[0].code);
+    if (e.key === 'Tab' && !e.shiftKey && results[0]) {
+      e.preventDefault();
+      listRef.current?.querySelector('button')?.focus();
+    }
   };
 
   return (
@@ -67,7 +72,7 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
       aria-hidden={hidden || !ready}
     >
       <div className={cx('country-search-panel', results.length > 0 && 'has-results')}>
-        <ul className="country-search-results" onMouseLeave={() => onHover(null)}>
+        <ul ref={listRef} className="country-search-results" onMouseLeave={() => onHover(null)}>
           {results.map(({ code, name }, index) => (
             <li
               key={code}
