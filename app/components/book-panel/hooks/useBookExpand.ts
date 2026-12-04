@@ -2,8 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
 import { measureExpand, runSequence } from '../utils';
 
-const SHIFT_MS = 550;
-
 const OPENED: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: true,
@@ -12,9 +10,8 @@ const OPENED: ExpandVisual = {
   shift: 0,
   instant: false,
 };
-const MOUNTING: ExpandVisual = { ...OPENED, detailsVisible: false, instant: true };
-const lifting = (shift: number): ExpandVisual => ({ ...IDLE_EXPAND, readMoreFaded: true, shift });
-const lowering = (shift: number): ExpandVisual => ({ ...lifting(shift), instant: true });
+const mounting = (shift: number): ExpandVisual => ({ ...OPENED, detailsVisible: false, shift: -shift, instant: true });
+const lowering = (shift: number): ExpandVisual => ({ ...IDLE_EXPAND, readMoreFaded: true, shift, instant: true });
 
 export const useBookExpand = (expanded: boolean, resetKey: number) => {
   const [expand, setExpand] = useState(IDLE_EXPAND);
@@ -39,10 +36,9 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
         const { shift, detailsHeight } = measureExpand(panelRef.current, details, previewRef.current);
         openShift.current = shift;
         setDetailsMaxHeight(detailsHeight);
-        setExpand(lifting(shift));
+        setExpand(mounting(shift));
       },
     },
-    { after: SHIFT_MS, run: () => setExpand(MOUNTING) },
     { after: 'frame', run: () => setExpand(OPENED) },
   ]);
 

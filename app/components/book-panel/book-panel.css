@@ -40,14 +40,27 @@
   margin-top: 0.8em;
 }
 
+@property --para-tail-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .book-description-para:first-child {
   opacity: 1;
-  transition: none;
+  transition: --para-tail-alpha 0.5s ease;
+  -webkit-mask-image: linear-gradient(#000 3lh, rgba(0, 0, 0, var(--para-tail-alpha)) 3lh);
+  mask-image: linear-gradient(#000 3lh, rgba(0, 0, 0, var(--para-tail-alpha)) 3lh);
 }
 
 .book-panel-details.is-visible .book-description {
   opacity: 1;
-  transition: opacity 0.5s ease calc((var(--para-index) - 1) * 0.18s);
+  transition: opacity 0.5s ease calc(var(--para-index) * 0.1s);
+}
+
+.book-panel-details.is-visible .book-description-para:first-child {
+  --para-tail-alpha: 1;
+  transition: --para-tail-alpha 0.5s ease;
 }
 
 .book-desc-preview {
