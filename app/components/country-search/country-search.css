@@ -158,7 +158,11 @@
 .country-search-toggle {
   appearance: none;
   display: flex;
-  padding: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: none;
   background: transparent;
   color: #000;
