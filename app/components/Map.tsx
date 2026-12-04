@@ -125,13 +125,11 @@ const WorldMap = ({ activeLocations }: Props) => {
         onClick={() => setReadingMore(false)}
       />
 
-      {selectedCode && (
-        <BookDetails
-          locationCode={selectedCode}
-          expanded={readingMore}
-          onExpandedChange={onExpandedChange}
-        />
-      )}
+      <BookDetails
+        locationCode={selectedCode}
+        expanded={readingMore}
+        onExpandedChange={onExpandedChange}
+      />
 
       <CountrySearch
         countries={COUNTRIES}
