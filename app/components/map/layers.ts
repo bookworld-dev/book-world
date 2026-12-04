@@ -16,7 +16,7 @@ const HIGHLIGHT_OUTLINE_WIDTH: ExpressionSpecification = [
   ['zoom'],
   1.8, 0,
   3, 0.6,
-  5, 1.25,
+  5, 1.1,
 ];
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
