@@ -1,4 +1,4 @@
-import type { CSSProperties, RefObject } from 'react';
+import type { RefObject } from 'react';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
@@ -66,7 +66,7 @@ const BookPanelDescription = ({
           <p
             key={index}
             className="book-description book-description-para"
-            style={{ '--para-index': index } as CSSProperties}
+            style={{ ['--para-index' as string]: index }}
           >
             {paragraph}
           </p>
