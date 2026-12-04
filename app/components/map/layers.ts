@@ -10,7 +10,14 @@ const STATE_COLOR = '#9ec887';
 const HIGHLIGHT_COLOR = '#72a85a';
 const OUTLINE_COLOR = 'rgba(100, 140, 80, 0.2)';
 const HIGHLIGHT_OUTLINE_COLOR = '#000000';
-const HIGHLIGHT_OUTLINE_WIDTH = 1.25;
+const HIGHLIGHT_OUTLINE_WIDTH: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  1.8, 0,
+  3, 0.6,
+  5, 1.25,
+];
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
 type LinePaint = NonNullable<LineLayerSpecification['paint']>;
