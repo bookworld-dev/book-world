@@ -77,6 +77,15 @@
 
 .book-panel-details-inner {
   overflow: hidden;
+  padding: 0 10px 8px 0;
+}
+
+.book-panel-details.is-open .book-panel-details-inner {
+  max-height: var(--book-details-max-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
 }
 
 .book-read-more {
@@ -153,7 +162,6 @@
   left: 1vw;
   bottom: 1.2vh;
   width: var(--book-cover-width);
-  max-height: var(--book-panel-max-height);
   padding: 22px 16px 14px;
   z-index: 10;
   overflow: visible;
