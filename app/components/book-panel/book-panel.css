@@ -52,7 +52,7 @@
 
 .book-desc-preview {
   margin-top: 12px;
-  padding-right: 11px;
+  padding-right: 13px;
   width: 100%;
   overflow: hidden;
 }
@@ -101,7 +101,7 @@
 }
 
 .book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar {
-  width: 1px;
+  width: 3px;
 }
 
 .book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar-track {
