@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { getRandomBookByLocation } from '@/app/lib/api/book.api';
 import type { RandomBook } from '@/app/lib/types';
+import { EXIT_MS } from '../constants';
 import { fetchWithCover, wait } from '../utils';
-
-const EXIT_MS = 420;
 
 type Status = 'loading' | 'ready' | 'exiting' | 'error';
 
