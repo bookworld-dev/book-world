@@ -14,19 +14,23 @@ type Props = {
 
 const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => onExpandedChange(false));
-  const { expand, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
+  const { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
   const exiting = status === 'exiting';
   const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
 
   return (
     <div
+      ref={panelRef}
       className={cx(
         'book-panel',
         isExpanded && 'is-expanded',
         exiting && 'is-exiting',
         expand.instant && 'is-shift-instant',
       )}
-      style={{ ['--book-expand-shift' as string]: `${expand.shift}px` }}
+      style={{
+        ['--book-expand-shift' as string]: `${expand.shift}px`,
+        ['--book-details-max-height' as string]: detailsMaxHeight === null ? 'none' : `${detailsMaxHeight}px`,
+      }}
     >
       {status === 'loading' && !book && <p className="book-fade book-fade-cover">Loading...</p>}
       {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { measureExpandShift, runSequence } from '../utils';
+import { measureExpand, runSequence } from '../utils';
 
 const SHIFT_MS = 550;
 const DESC_FADE_MS = 400;
@@ -21,6 +21,8 @@ const lowering = (shift: number): ExpandVisual => ({ ...lifting(shift), instant:
 export const useBookExpand = (expanded: boolean, resetKey: number) => {
   const [expand, setExpand] = useState(IDLE_EXPAND);
   const [shownKey, setShownKey] = useState(resetKey);
+  const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const openShift = useRef(0);
@@ -34,8 +36,12 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
     {
       after: 'frame',
       run: () => {
-        openShift.current = measureExpandShift(detailsInnerRef.current, previewRef.current);
-        setExpand(lifting(openShift.current));
+        const details = detailsInnerRef.current;
+        if (details) details.scrollTop = 0;
+        const { shift, detailsHeight } = measureExpand(panelRef.current, details, previewRef.current);
+        openShift.current = shift;
+        setDetailsMaxHeight(detailsHeight);
+        setExpand(lifting(shift));
       },
     },
     { after: SHIFT_MS, run: () => setExpand(MOUNTING) },
@@ -54,5 +60,5 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
 
   useEffect(() => animate(expanded), [expanded, resetKey]);
 
-  return { expand, detailsInnerRef, previewRef };
+  return { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef };
 };
