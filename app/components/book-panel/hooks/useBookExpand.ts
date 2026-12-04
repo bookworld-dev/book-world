@@ -3,7 +3,6 @@ import { IDLE_EXPAND, type ExpandVisual } from '../types';
 import { measureExpand, runSequence } from '../utils';
 
 const SHIFT_MS = 550;
-const DESC_FADE_MS = 400;
 
 const OPENED: ExpandVisual = {
   detailsMounted: true,
@@ -14,7 +13,6 @@ const OPENED: ExpandVisual = {
   instant: false,
 };
 const MOUNTING: ExpandVisual = { ...OPENED, detailsVisible: false, instant: true };
-const HIDING: ExpandVisual = { ...OPENED, detailsVisible: false };
 const lifting = (shift: number): ExpandVisual => ({ ...IDLE_EXPAND, readMoreFaded: true, shift });
 const lowering = (shift: number): ExpandVisual => ({ ...lifting(shift), instant: true });
 
@@ -50,14 +48,7 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
 
   const close = () => runSequence(expand.detailsMounted
     ? [
-        {
-          after: 'frame',
-          run: () => {
-            detailsInnerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-            setExpand(HIDING);
-          },
-        },
-        { after: DESC_FADE_MS, run: () => setExpand(lowering(openShift.current)) },
+        { after: 'frame', run: () => setExpand(lowering(openShift.current)) },
         { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
       ]
     : [{ after: 'frame', run: () => setExpand(IDLE_EXPAND) }]);
