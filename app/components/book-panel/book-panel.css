@@ -140,13 +140,20 @@
 }
 
 .book-panel {
-  --book-cover-width: min(30vw, 22rem);
+  --book-panel-max-height: min(84vh, 780px);
+  --book-text-room: 260px;
+  --book-cover-ratio: 1.5;
+  --book-cover-width: min(
+    30vw,
+    22rem,
+    calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
+  );
   --book-expand-shift: 0px;
   position: absolute;
   left: 1vw;
   bottom: 1.2vh;
   width: var(--book-cover-width);
-  max-height: min(84vh, 780px);
+  max-height: var(--book-panel-max-height);
   padding: 22px 16px 14px;
   z-index: 10;
   overflow: visible;
