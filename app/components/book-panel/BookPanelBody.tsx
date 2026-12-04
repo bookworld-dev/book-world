@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { Book } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
-import { PlusIcon, RetryIcon } from './BookPanelIcons';
+import { RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
@@ -47,30 +47,17 @@ const BookPanelBody = ({
           <p className="book-title">{book.title}</p>
           <p className="book-author">{book.author}</p>
         </div>
-        {(truncated || canShuffle) && (
+        {canShuffle && (
           <div className="book-panel-actions">
-            {truncated && (
-              <button
-                type="button"
-                className="book-panel-icon-btn"
-                onClick={onReadMore}
-                aria-label="Read more"
-                disabled={expandBusy}
-              >
-                <PlusIcon />
-              </button>
-            )}
-            {canShuffle && (
-              <button
-                type="button"
-                className="book-panel-icon-btn"
-                onClick={onShuffle}
-                aria-label="Show another book"
-                disabled={exiting}
-              >
-                <RetryIcon />
-              </button>
-            )}
+            <button
+              type="button"
+              className="book-panel-icon-btn"
+              onClick={onShuffle}
+              aria-label="Show another book"
+              disabled={exiting}
+            >
+              <RetryIcon />
+            </button>
           </div>
         )}
       </div>
