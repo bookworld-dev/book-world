@@ -10,8 +10,18 @@ const OPENED: ExpandVisual = {
   shift: 0,
   instant: false,
 };
-const mounting = (shift: number): ExpandVisual => ({ ...OPENED, detailsVisible: false, shift: -shift, instant: true });
-const lowering = (shift: number): ExpandVisual => ({ ...IDLE_EXPAND, readMoreFaded: true, shift, instant: true });
+const mounting = (shift: number): ExpandVisual => ({
+  ...OPENED,
+  detailsVisible: false,
+  shift: -shift,
+  instant: true,
+});
+const lowering = (shift: number): ExpandVisual => ({
+  ...IDLE_EXPAND,
+  readMoreFaded: true,
+  shift,
+  instant: true,
+});
 
 export const useBookExpand = (expanded: boolean, resetKey: number) => {
   const [expand, setExpand] = useState(IDLE_EXPAND);
@@ -42,12 +52,12 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
     { after: 'frame', run: () => setExpand(OPENED) },
   ]);
 
-  const close = () => runSequence(expand.detailsMounted
-    ? [
-        { after: 'frame', run: () => setExpand(lowering(openShift.current)) },
-        { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
-      ]
-    : [{ after: 'frame', run: () => setExpand(IDLE_EXPAND) }]);
+  const close = () => runSequence([
+    ...(expand.detailsMounted
+      ? [{ after: 'frame' as const, run: () => setExpand(lowering(openShift.current)) }]
+      : []),
+    { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
+  ]);
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));
 
