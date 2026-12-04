@@ -1,0 +1,190 @@
+.country-search {
+  --country-search-ink: #4a4a4a;
+  --country-search-size: 0.8rem;
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.country-search.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.country-search-panel {
+  position: relative;
+  z-index: 0;
+}
+
+.country-search-panel::before {
+  content: "";
+  position: absolute;
+  inset: -2rem -1.75rem -1.25rem -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  --frost-feather: 2.25rem;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent);
+  -webkit-mask-composite: source-in;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.country-search-panel.has-results::before {
+  opacity: 1;
+}
+
+.country-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: right;
+}
+
+.country-search-results::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes country-search-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.country-search-result {
+  animation: country-search-fade-in 0.3s ease both;
+}
+
+.country-search-item {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.12rem 0;
+  border: none;
+  background: transparent;
+  color: var(--country-search-ink);
+  font: inherit;
+  font-size: var(--country-search-size);
+  line-height: 1.4;
+  text-align: right;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.country-search-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 1.5px;
+  margin-right: 0.25rem;
+  vertical-align: 0.35em;
+  background: #5f8f4a;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: right center;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.country-search-item:focus-visible {
+  outline: none;
+}
+
+.country-search-item.is-active {
+  color: #5f8f4a;
+}
+
+.country-search-item.is-active::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.country-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.country-search-input {
+  width: 0;
+  padding: 0.15rem 0;
+  border: none;
+  border-bottom: 1px solid var(--country-search-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--country-search-ink);
+  font: inherit;
+  font-size: var(--country-search-size);
+  text-align: right;
+  text-transform: capitalize;
+  outline: none;
+  opacity: 0;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.country-search.is-open .country-search-input {
+  width: 10rem;
+  opacity: 1;
+}
+
+.country-search-toggle {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--country-search-ink);
+  cursor: pointer;
+}
+
+.country-search-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.country-search-icon.is-close,
+.country-search.is-open .country-search-icon.is-search {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.country-search.is-open .country-search-icon.is-close {
+  opacity: 1;
+  transform: none;
+}

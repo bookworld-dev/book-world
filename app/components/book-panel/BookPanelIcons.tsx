@@ -22,10 +22,3 @@ export const RetryIcon = () => (
     <path d="M21 3v6h-6" />
   </Icon>
 );
-
-export const PlusIcon = () => (
-  <Icon>
-    <path d="M12 5v14" />
-    <path d="M5 12h14" />
-  </Icon>
-);

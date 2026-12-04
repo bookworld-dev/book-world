@@ -1,50 +1,25 @@
 "use client";
 
-import './book-panel/book-panel.css';
-import BookPanelBody from './book-panel/BookPanelBody';
-import { useBookExpand } from './book-panel/hooks/useBookExpand';
-import { useBookTransition } from './book-panel/hooks/useBookTransition';
-import { cx } from '@/app/lib/utils/cx';
+import BookPanel from './book-panel/BookPanel';
+import { EXIT_MS } from './book-panel/constants';
+import { useExitPresence } from './book-panel/hooks/useExitPresence';
 
 type Props = {
-  locationCode: string;
+  locationCode: string | null;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 };
 
 const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
-  const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => onExpandedChange(false));
-  const { expand, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
-  const exiting = status === 'exiting';
-  const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
+  const { shown, leaving } = useExitPresence(locationCode, EXIT_MS);
 
-  return (
-    <div
-      className={cx(
-        'book-panel',
-        isExpanded && 'is-expanded',
-        exiting && 'is-exiting',
-        expand.instant && 'is-shift-instant',
-      )}
-      style={{ ['--book-expand-shift' as string]: `${expand.shift}px` }}
-    >
-      {status === 'loading' && !book && <p className="book-fade book-fade-cover">Loading...</p>}
-      {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}
-      {book && (
-        <BookPanelBody
-          key={bookKey}
-          book={book}
-          canShuffle={canShuffle}
-          exiting={exiting}
-          expand={expand}
-          expanded={expanded}
-          previewRef={previewRef}
-          detailsInnerRef={detailsInnerRef}
-          onShuffle={shuffle}
-          onReadMore={() => onExpandedChange(true)}
-        />
-      )}
-    </div>
+  return shown && (
+    <BookPanel
+      locationCode={shown}
+      leaving={leaving}
+      expanded={expanded}
+      onExpandedChange={onExpandedChange}
+    />
   );
 };
 

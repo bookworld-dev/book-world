@@ -2,6 +2,9 @@ import type { RefObject } from 'react';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
+const toParagraphs = (text: string) =>
+  text.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+
 type Props = {
   description: string;
   truncated: boolean;
@@ -59,7 +62,15 @@ const BookPanelDescription = ({
       aria-hidden={!expand.detailsVisible}
     >
       <div ref={detailsInnerRef} className="book-panel-details-inner">
-        <p className="book-description">{description}</p>
+        {toParagraphs(description).map((paragraph, index) => (
+          <p
+            key={index}
+            className="book-description book-description-para"
+            style={{ ['--para-index' as string]: index }}
+          >
+            {paragraph}
+          </p>
+        ))}
       </div>
     </div>
   </>

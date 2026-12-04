@@ -13,13 +13,13 @@ type Actions = {
   focus: (code: string, isCountry: boolean, fallback: { lng: number; lat: number }) => void;
 };
 
-export const useCountryIndex = (
+export const useCountrySearch = (
   mapRef: RefObject<MapRef | null>,
   bookCodes: Set<string>,
   selectedCode: string | null,
   { noteActivity, stopSpin, haltSpin, select, focus }: Actions,
 ) => {
-  const [indexHover, setIndexHover] = useState<string | null>(null);
+  const [searchHover, setSearchHover] = useState<string | null>(null);
   const selectedRef = useRef(selectedCode);
 
   useEffect(() => {
@@ -34,20 +34,20 @@ export const useCountryIndex = (
   });
 
   useEffect(() => {
-    if (!indexHover) return;
-    const id = window.setTimeout(() => preview(indexHover), PREVIEW_DELAY_MS);
+    if (!searchHover) return;
+    const id = window.setTimeout(() => preview(searchHover), PREVIEW_DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [indexHover]);
+  }, [searchHover]);
 
-  const onIndexHover = useCallback((code: string | null) => {
+  const onSearchHover = useCallback((code: string | null) => {
     noteActivity();
-    setIndexHover(code);
+    setSearchHover(code);
   }, [noteActivity]);
 
-  const onIndexSelect = useCallback((code: string) => {
+  const onSearchSelect = useCallback((code: string) => {
     noteActivity();
     haltSpin();
-    setIndexHover(null);
+    setSearchHover(null);
 
     const map = mapRef.current?.getMap();
     const center = countryCenter(code);
@@ -65,5 +65,5 @@ export const useCountryIndex = (
     });
   }, [bookCodes, focus, haltSpin, mapRef, noteActivity, select]);
 
-  return { indexHover, onIndexHover, onIndexSelect };
+  return { searchHover, onSearchHover, onSearchSelect };
 };

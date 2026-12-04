@@ -1,6 +1,7 @@
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 
-const DETAILS_MARGIN = 14;
+const DETAILS_MARGIN = 12;
+const TOP_GAP = 24;
 
 type Step = { after: number | 'frame'; run: () => void };
 
@@ -44,9 +45,16 @@ export const runSequence = (steps: Step[]) => {
   return () => pending.cancel();
 };
 
-export const measureExpandShift = (details: HTMLElement | null, preview: HTMLElement | null) => {
+export const measureExpand = (
+  panel: HTMLElement | null,
+  details: HTMLElement | null,
+  preview: HTMLElement | null,
+) => {
   const fullHeight = details?.scrollHeight ?? 120;
   const previewHeight = preview?.offsetHeight || 72;
   const previewMargin = preview ? parseFloat(getComputedStyle(preview).marginTop) || 0 : 12;
-  return Math.max(0, fullHeight + DETAILS_MARGIN - previewHeight - previewMargin);
+  const headroom = Math.max(0, (panel?.getBoundingClientRect().top ?? Infinity) - TOP_GAP);
+  const fullShift = Math.max(0, fullHeight + DETAILS_MARGIN - previewHeight - previewMargin);
+  const shift = Math.min(fullShift, headroom);
+  return { shift, detailsHeight: fullHeight - (fullShift - shift) };
 };

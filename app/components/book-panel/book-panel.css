@@ -36,19 +36,45 @@
   text-overflow: ellipsis;
 }
 
+.book-description-para + .book-description-para {
+  margin-top: 0.8em;
+}
+
+@property --para-tail-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.book-description-para:first-child {
+  opacity: 1;
+  transition: --para-tail-alpha 0.5s ease;
+  -webkit-mask-image: linear-gradient(#000 3lh, rgba(0, 0, 0, var(--para-tail-alpha)) 3lh);
+  mask-image: linear-gradient(#000 3lh, rgba(0, 0, 0, var(--para-tail-alpha)) 3lh);
+}
+
 .book-panel-details.is-visible .book-description {
   opacity: 1;
+  transition: opacity 0.5s ease calc(var(--para-index) * 0.1s);
+}
+
+.book-panel-details.is-visible .book-description-para:first-child {
+  --para-tail-alpha: 1;
+  transition: --para-tail-alpha 0.5s ease;
 }
 
 .book-desc-preview {
   margin-top: 12px;
+  padding-right: 13px;
   width: 100%;
-  opacity: 1;
   overflow: hidden;
-  transition: opacity 0.4s ease;
 }
 
-.book-desc-preview.is-faded {
+.book-desc-preview .book-read-more {
+  transition: opacity 0.15s ease;
+}
+
+.book-desc-preview.is-faded .book-read-more {
   opacity: 0;
   pointer-events: none;
 }
@@ -68,7 +94,7 @@
 
 .book-panel-details.is-open {
   max-height: none;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .book-panel-details.is-visible {
@@ -77,6 +103,34 @@
 
 .book-panel-details-inner {
   overflow: hidden;
+  padding: 0 10px 8px 0;
+}
+
+.book-panel-details.is-open .book-panel-details-inner {
+  max-height: var(--book-details-max-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar {
+  width: 3px;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .book-panel-details.is-open .book-panel-details-inner {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+  }
 }
 
 .book-read-more {
@@ -140,13 +194,19 @@
 }
 
 .book-panel {
-  --book-cover-width: min(30vw, 22rem);
+  --book-panel-max-height: min(84vh, 780px);
+  --book-text-room: 260px;
+  --book-cover-ratio: 1.5;
+  --book-cover-width: min(
+    30vw,
+    22rem,
+    calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
+  );
   --book-expand-shift: 0px;
   position: absolute;
   left: 1vw;
   bottom: 1.2vh;
   width: var(--book-cover-width);
-  max-height: min(84vh, 780px);
   padding: 22px 16px 14px;
   z-index: 10;
   overflow: visible;
@@ -156,7 +216,9 @@
   gap: 0;
   pointer-events: none;
   transform: translateY(calc(-1 * var(--book-expand-shift)));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
 }
 
 .book-panel.is-shift-instant {
@@ -226,4 +288,13 @@
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.book-panel.is-leaving {
+  opacity: 0;
+}
+
+.book-panel.is-leaving,
+.book-panel.is-leaving * {
+  pointer-events: none;
 }
