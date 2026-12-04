@@ -1,4 +1,6 @@
 .country-search {
+  --country-search-ink: #4a4a4a;
+  --country-search-size: 0.8rem;
   position: absolute;
   right: 1.25rem;
   bottom: 1.25rem;
@@ -88,9 +90,9 @@
   padding: 0.12rem 0;
   border: none;
   background: transparent;
-  color: #4a4a4a;
+  color: var(--country-search-ink);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--country-search-size);
   line-height: 1.4;
   text-align: right;
   cursor: pointer;
@@ -137,12 +139,12 @@
   width: 0;
   padding: 0.15rem 0;
   border: none;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--country-search-ink);
   border-radius: 0;
   background: transparent;
-  color: #000;
+  color: var(--country-search-ink);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--country-search-size);
   text-align: right;
   outline: none;
   opacity: 0;
@@ -165,7 +167,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #000;
+  color: var(--country-search-ink);
   cursor: pointer;
 }
 
