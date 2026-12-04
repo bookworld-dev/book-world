@@ -84,8 +84,26 @@
   max-height: var(--book-details-max-height, none);
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar {
+  width: 1px;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .book-panel-details.is-open .book-panel-details-inner {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+  }
 }
 
 .book-read-more {
