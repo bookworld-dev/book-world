@@ -115,16 +115,15 @@
     transform 0.18s ease;
 }
 
-.country-search-item:hover,
-.country-search-item.is-active,
 .country-search-item:focus-visible {
-  color: #5f8f4a;
   outline: none;
 }
 
-.country-search-item:hover::before,
-.country-search-item.is-active::before,
-.country-search-item:focus-visible::before {
+.country-search-item.is-active {
+  color: #5f8f4a;
+}
+
+.country-search-item.is-active::before {
   opacity: 1;
   transform: scaleX(1);
 }
