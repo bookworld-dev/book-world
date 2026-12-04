@@ -126,6 +126,7 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
           tabIndex={open ? 0 : -1}
           aria-label="Search countries"
           autoComplete="off"
+          autoCapitalize="words"
           spellCheck={false}
         />
       </div>
