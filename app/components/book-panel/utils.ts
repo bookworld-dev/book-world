@@ -1,6 +1,6 @@
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 
-const DETAILS_MARGIN = 14;
+const DETAILS_MARGIN = 12;
 const TOP_GAP = 24;
 
 type Step = { after: number | 'frame'; run: () => void };

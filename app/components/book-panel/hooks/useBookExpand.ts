@@ -50,7 +50,13 @@ export const useBookExpand = (expanded: boolean, resetKey: number) => {
 
   const close = () => runSequence(expand.detailsMounted
     ? [
-        { after: 'frame', run: () => setExpand(HIDING) },
+        {
+          after: 'frame',
+          run: () => {
+            detailsInnerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+            setExpand(HIDING);
+          },
+        },
         { after: DESC_FADE_MS, run: () => setExpand(lowering(openShift.current)) },
         { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
       ]
