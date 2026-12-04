@@ -9,7 +9,7 @@ const COUNTRY_COLOR = '#c5ddb0';
 const STATE_COLOR = '#9ec887';
 const HIGHLIGHT_COLOR = '#72a85a';
 const OUTLINE_COLOR = 'rgba(100, 140, 80, 0.2)';
-const SELECTED_OUTLINE_COLOR = 'rgba(100, 140, 80, 0.35)';
+const SELECTED_OUTLINE_COLOR = '#000000';
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
 
