@@ -66,26 +66,28 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
       className={cx('country-search', open && 'is-open', (hidden || !ready) && 'is-hidden')}
       aria-hidden={hidden || !ready}
     >
-      <ul className="country-search-results" onMouseLeave={() => onHover(null)}>
-        {results.map(({ code, name }, index) => (
-          <li
-            key={code}
-            className="country-search-result"
-            style={{ animationDelay: `${Math.min(index, MAX_STAGGER) * STAGGER_MS}ms` }}
-          >
-            <button
-              type="button"
-              className={cx('country-search-item', activeCode === code && 'is-active')}
-              onMouseEnter={() => onHover(code)}
-              onFocus={() => onHover(code)}
-              onBlur={() => onHover(null)}
-              onClick={() => choose(code)}
+      <div className={cx('country-search-panel', results.length > 0 && 'has-results')}>
+        <ul className="country-search-results" onMouseLeave={() => onHover(null)}>
+          {results.map(({ code, name }, index) => (
+            <li
+              key={code}
+              className="country-search-result"
+              style={{ animationDelay: `${Math.min(index, MAX_STAGGER) * STAGGER_MS}ms` }}
             >
-              {name}
-            </button>
-          </li>
-        ))}
-      </ul>
+              <button
+                type="button"
+                className={cx('country-search-item', activeCode === code && 'is-active')}
+                onMouseEnter={() => onHover(code)}
+                onFocus={() => onHover(code)}
+                onBlur={() => onHover(null)}
+                onClick={() => choose(code)}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="country-search-bar">
         <input
