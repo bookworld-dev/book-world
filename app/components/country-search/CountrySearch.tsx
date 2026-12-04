@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Country } from '@/app/lib/countries';
 import { cx } from '@/app/lib/utils/cx';
 import './country-search.css';
@@ -26,11 +26,23 @@ const searchCountries = (countries: Country[], rawQuery: string) => {
   return query ? countries.filter(({ name }) => matchesQuery(name, query)) : [];
 };
 
+const Icon = ({ className, children }: { className: string; children: ReactNode }) => (
+  <svg className={className} viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </svg>
+);
+
 const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <Icon className="country-search-icon is-search">
     <circle cx="11" cy="11" r="6.5" />
     <path d="M16 16l4.5 4.5" />
-  </svg>
+  </Icon>
+);
+
+const CloseIcon = () => (
+  <Icon className="country-search-icon is-close">
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+  </Icon>
 );
 
 const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect }: Props) => {
@@ -95,6 +107,16 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
       </div>
 
       <div className="country-search-bar">
+        <button
+          type="button"
+          className="country-search-toggle"
+          onClick={toggle}
+          aria-label={open ? 'Close search' : 'Search countries'}
+          aria-expanded={open}
+        >
+          <SearchIcon />
+          <CloseIcon />
+        </button>
         <input
           ref={inputRef}
           className="country-search-input"
@@ -106,15 +128,6 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
           autoComplete="off"
           spellCheck={false}
         />
-        <button
-          type="button"
-          className="country-search-toggle"
-          onClick={toggle}
-          aria-label={open ? 'Close search' : 'Search countries'}
-          aria-expanded={open}
-        >
-          <SearchIcon />
-        </button>
       </div>
     </div>
   );
