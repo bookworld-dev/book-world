@@ -8,6 +8,12 @@ export const useCountryFocus = (mapRef: RefObject<MapRef | null>, selectedCode: 
   const focusCenter = useRef<LngLatTuple | null>(null);
   const wasFocused = useRef(false);
   const skipRecenter = useRef(false);
+  const returnZoom = useRef<number | null>(null);
+
+  const rememberZoom = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (map && returnZoom.current === null) returnZoom.current = map.getZoom();
+  }, [mapRef]);
 
   const focus = useCallback((code: string, isCountry: boolean, fallback: { lng: number; lat: number }) => {
     const map = mapRef.current?.getMap();
@@ -31,13 +37,15 @@ export const useCountryFocus = (mapRef: RefObject<MapRef | null>, selectedCode: 
     }
     if (!wasFocused.current) return;
 
+    const zoom = returnZoom.current;
     wasFocused.current = false;
+    returnZoom.current = null;
     if (skipRecenter.current) {
       skipRecenter.current = false;
       return;
     }
-    recenterGlobe(map, focusCenter.current);
+    recenterGlobe(map, focusCenter.current, zoom);
   }, [mapRef, selectedCode]);
 
-  return { focus, releaseWithoutRecenter };
+  return { focus, rememberZoom, releaseWithoutRecenter };
 };

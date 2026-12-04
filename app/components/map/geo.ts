@@ -130,11 +130,11 @@ export const focusLocation = (
   return center;
 };
 
-export const recenterGlobe = (map: MapboxMap, center: LngLatTuple | null) => {
+export const recenterGlobe = (map: MapboxMap, center: LngLatTuple | null, zoom: number | null) => {
   map.stop();
   map.easeTo({
     center: center ?? map.getCenter(),
-    zoom: map.getZoom(),
+    zoom: zoom ?? map.getZoom(),
     padding: NO_PADDING,
     ...FOCUS_EASE,
   });
