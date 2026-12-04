@@ -1,0 +1,135 @@
+.country-search {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.country-search.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.country-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: right;
+}
+
+.country-search-results::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes country-search-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.country-search-result {
+  animation: country-search-fade-in 0.3s ease both;
+}
+
+.country-search-item {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.12rem 0;
+  border: none;
+  background: transparent;
+  color: #4a4a4a;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: right;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.country-search-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 1.5px;
+  margin-right: 0.25rem;
+  vertical-align: 0.35em;
+  background: #5f8f4a;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: right center;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.country-search-item:hover,
+.country-search-item.is-active,
+.country-search-item:focus-visible {
+  color: #5f8f4a;
+  outline: none;
+}
+
+.country-search-item:hover::before,
+.country-search-item.is-active::before,
+.country-search-item:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.country-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.country-search-input {
+  width: 0;
+  padding: 0.15rem 0;
+  border: none;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  background: transparent;
+  color: #000;
+  font: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  opacity: 0;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.country-search.is-open .country-search-input {
+  width: 10rem;
+  opacity: 1;
+}
+
+.country-search-toggle {
+  appearance: none;
+  display: flex;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+}

@@ -9,12 +9,12 @@ import './map/map.css';
 import { COUNTRIES } from '@/app/lib/countries';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
-import CountryIndex from './country-index/CountryIndex';
+import CountrySearch from './country-search/CountrySearch';
 import { configureGlobeBasemap } from './map/basemap';
 import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
-import { useCountryIndex } from './map/hooks/useCountryIndex';
+import { useCountrySearch } from './map/hooks/useCountrySearch';
 import { useGlobeMotion } from './map/hooks/useGlobeMotion';
 import { useLocationLayers } from './map/hooks/useLocationLayers';
 import { useMapHover } from './map/hooks/useMapHover';
@@ -53,13 +53,13 @@ const WorldMap = ({ activeLocations }: Props) => {
     setSelectedCode(code);
   }, [noteActivity]);
 
-  const { indexHover, onIndexHover, onIndexSelect } = useCountryIndex(
+  const { searchHover, onSearchHover, onSearchSelect } = useCountrySearch(
     mapRef,
     locations.codes,
     selectedCode,
     { noteActivity, stopSpin, haltSpin, select, focus },
   );
-  const layers = useLocationLayers(locations, selectedCode, indexHover ?? hover?.code ?? null);
+  const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
 
   const onExpandedChange = useCallback((expanded: boolean) => {
@@ -131,13 +131,13 @@ const WorldMap = ({ activeLocations }: Props) => {
         onExpandedChange={onExpandedChange}
       />
 
-      <CountryIndex
+      <CountrySearch
         countries={COUNTRIES}
-        activeCode={indexHover ?? selectedCountry}
+        activeCode={searchHover ?? selectedCountry}
         ready={introDone}
         hidden={selectedCode !== null}
-        onHover={onIndexHover}
-        onSelect={onIndexSelect}
+        onHover={onSearchHover}
+        onSelect={onSearchSelect}
       />
     </div>
   );
