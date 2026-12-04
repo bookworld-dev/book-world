@@ -9,8 +9,8 @@ const COUNTRY_COLOR = '#c5ddb0';
 const STATE_COLOR = '#9ec887';
 const HIGHLIGHT_COLOR = '#72a85a';
 const OUTLINE_COLOR = 'rgba(100, 140, 80, 0.2)';
-const SELECTED_OUTLINE_COLOR = '#000000';
-const SELECTED_OUTLINE_WIDTH = 2;
+const HIGHLIGHT_OUTLINE_COLOR = '#000000';
+const HIGHLIGHT_OUTLINE_WIDTH = 2;
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
 type LinePaint = NonNullable<LineLayerSpecification['paint']>;
@@ -55,8 +55,8 @@ const lineLayer = (
 });
 
 const outlinePaint = (opacity: number, fadeMs: number): LinePaint => ({
-  'line-color': SELECTED_OUTLINE_COLOR,
-  'line-width': SELECTED_OUTLINE_WIDTH,
+  'line-color': HIGHLIGHT_OUTLINE_COLOR,
+  'line-width': HIGHLIGHT_OUTLINE_WIDTH,
   'line-opacity': opacity,
   'line-opacity-transition': { duration: fadeMs, delay: 0 },
 });
@@ -114,19 +114,20 @@ export const buildHighlightLayers = (
     const countryLayer = fillLayer(`${prefix}-countries-${index}`, 'countries', countryFilter, paint(country, opacity));
     const stateLayer = fillLayer(`${prefix}-states-${index}`, 'states', stateFilter, paint(state, opacity));
 
-    if (!withParentCountry) return { countries: [countryLayer], states: [stateLayer] };
+    const countryOutline = lineLayer(`${prefix}-countries-outline-${index}`, 'countries', countryFilter, outline(country, opacity));
+    const stateOutline = lineLayer(`${prefix}-states-outline-${index}`, 'states', stateFilter, outline(state, opacity));
+    const states = [stateLayer, stateOutline];
+
+    if (!withParentCountry) return { countries: [countryLayer, countryOutline], states };
 
     return {
       countries: [
         countryLayer,
         fillLayer(`${prefix}-countries-parent-${index}`, 'countries', parentFilter, paint(parent, opacity), parentZoom),
-        lineLayer(`${prefix}-countries-outline-${index}`, 'countries', countryFilter, outline(country, opacity)),
+        countryOutline,
         lineLayer(`${prefix}-countries-parent-outline-${index}`, 'countries', parentFilter, outline(parent, opacity), parentZoom),
       ],
-      states: [
-        stateLayer,
-        lineLayer(`${prefix}-states-outline-${index}`, 'states', stateFilter, outline(state, opacity)),
-      ],
+      states,
     };
   });
 
