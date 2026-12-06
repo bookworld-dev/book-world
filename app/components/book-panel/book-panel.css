@@ -298,3 +298,42 @@
 .book-panel.is-leaving * {
   pointer-events: none;
 }
+
+.book-panel-place {
+  display: none;
+  margin: 0 0 18px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #1a1a1a;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (max-width: 640px) {
+  .book-panel-place {
+    display: block;
+  }
+
+  .book-panel {
+    --book-panel-max-height: calc(100vh - 24px);
+    --book-panel-max-height: calc(100dvh - 24px);
+    --book-text-room: 308px;
+    --book-cover-width: min(
+      calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+      calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
+    );
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    padding: 0 8px 12px;
+    transform: translate(-50%, calc(-1 * var(--book-expand-shift)));
+  }
+
+  .book-panel > .book-fade-cover {
+    text-align: center;
+  }
+}

@@ -6,12 +6,13 @@ import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   locationCode: string;
+  locationName: string | null;
   leaving: boolean;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 };
 
-const BookPanel = ({ locationCode, leaving, expanded, onExpandedChange }: Props) => {
+const BookPanel = ({ locationCode, locationName, leaving, expanded, onExpandedChange }: Props) => {
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => onExpandedChange(false));
   const { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
   const exiting = status === 'exiting';
@@ -32,6 +33,7 @@ const BookPanel = ({ locationCode, leaving, expanded, onExpandedChange }: Props)
         ['--book-details-max-height' as string]: detailsMaxHeight === null ? 'none' : `${detailsMaxHeight}px`,
       }}
     >
+      {locationName && <p className="book-panel-place book-fade">{locationName}</p>}
       {status === 'loading' && !book && <p className="book-fade book-fade-cover">Loading...</p>}
       {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}
       {book && (

@@ -62,6 +62,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   );
   const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
+  const selectedName = selectedCode ? locations.names[selectedCode] ?? null : null;
 
   const onExpandedChange = useCallback((expanded: boolean) => {
     noteActivity();
@@ -128,6 +129,7 @@ const WorldMap = ({ activeLocations }: Props) => {
 
       <BookDetails
         locationCode={selectedCode}
+        locationName={selectedName}
         expanded={readingMore}
         onExpandedChange={onExpandedChange}
       />
