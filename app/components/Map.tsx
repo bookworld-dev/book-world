@@ -45,13 +45,14 @@ const WorldMap = ({ activeLocations }: Props) => {
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
   const { introDone, noteActivity, stopSpin, haltSpin, onZoomStart } = useGlobeMotion(mapRef, mapReady, selectedCode);
-  const { focus, releaseWithoutRecenter } = useCountryFocus(mapRef, selectedCode);
+  const { focus, rememberZoom, releaseWithoutRecenter } = useCountryFocus(mapRef, selectedCode);
 
   const select = useCallback((code: string | null) => {
     noteActivity();
+    if (code) rememberZoom();
     setReadingMore(false);
     setSelectedCode(code);
-  }, [noteActivity]);
+  }, [noteActivity, rememberZoom]);
 
   const { searchHover, onSearchHover, onSearchSelect } = useCountrySearch(
     mapRef,
@@ -125,13 +126,11 @@ const WorldMap = ({ activeLocations }: Props) => {
         onClick={() => setReadingMore(false)}
       />
 
-      {selectedCode && (
-        <BookDetails
-          locationCode={selectedCode}
-          expanded={readingMore}
-          onExpandedChange={onExpandedChange}
-        />
-      )}
+      <BookDetails
+        locationCode={selectedCode}
+        expanded={readingMore}
+        onExpandedChange={onExpandedChange}
+      />
 
       <CountrySearch
         countries={COUNTRIES}

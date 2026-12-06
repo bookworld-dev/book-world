@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, FillLayerSpecification } from 'mapbox-gl';
+import type { ExpressionSpecification, FillLayerSpecification, LineLayerSpecification } from 'mapbox-gl';
 import { COUNTRY_LAYER_ID, DIM_TRANSITION_MS, STATE_LAYER_ID } from './constants';
 import { WORLDVIEW_FILTER, countryFilterFor, isCountryCode, stateFilterFor } from './geo';
 import type { HighlightSlot } from './types';
@@ -9,11 +9,21 @@ const COUNTRY_COLOR = '#c5ddb0';
 const STATE_COLOR = '#9ec887';
 const HIGHLIGHT_COLOR = '#72a85a';
 const OUTLINE_COLOR = 'rgba(100, 140, 80, 0.2)';
-const SELECTED_OUTLINE_COLOR = 'rgba(100, 140, 80, 0.35)';
+const HIGHLIGHT_OUTLINE_COLOR = '#000000';
+const HIGHLIGHT_OUTLINE_WIDTH: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  1.8, 0,
+  3, 0.6,
+  5, 1,
+];
 
 type FillPaint = NonNullable<FillLayerSpecification['paint']>;
+type LinePaint = NonNullable<LineLayerSpecification['paint']>;
+type HighlightLayer = FillLayerSpecification | LineLayerSpecification;
 
-export type LayerGroup = { countries: FillLayerSpecification[]; states: FillLayerSpecification[] };
+export type LayerGroup = { countries: HighlightLayer[]; states: HighlightLayer[] };
 
 export type MapLayers = {
   country: FillLayerSpecification;
@@ -34,6 +44,29 @@ const fillLayer = (
   paint: FillPaint,
   zoom: { maxzoom?: number } = {},
 ): FillLayerSpecification => ({ id, type: 'fill', ...SOURCES[source], filter, paint, ...zoom });
+
+const lineLayer = (
+  id: string,
+  source: keyof typeof SOURCES,
+  filter: ExpressionSpecification,
+  paint: LinePaint,
+  zoom: { maxzoom?: number } = {},
+): LineLayerSpecification => ({
+  id,
+  type: 'line',
+  ...SOURCES[source],
+  filter,
+  layout: { 'line-join': 'round' },
+  paint,
+  ...zoom,
+});
+
+const outlinePaint = (opacity: number, fadeMs: number): LinePaint => ({
+  'line-color': HIGHLIGHT_OUTLINE_COLOR,
+  'line-width': HIGHLIGHT_OUTLINE_WIDTH,
+  'line-opacity': opacity,
+  'line-opacity-transition': { duration: fadeMs, delay: 0 },
+});
 
 const fillPaint = (color: string, opacity: number, fadeMs: number, outline: string): FillPaint => ({
   'fill-color': color,
@@ -72,38 +105,36 @@ export const buildHighlightLayers = (
   fadeMs: number,
   withParentCountry: boolean,
 ): LayerGroup => {
-  const outline = withParentCountry ? SELECTED_OUTLINE_COLOR : OUTLINE_COLOR;
   const paint = (code: string | null, opacity: number) =>
-    fillPaint(HIGHLIGHT_COLOR, code ? opacity : 0, fadeMs, outline);
+    fillPaint(HIGHLIGHT_COLOR, code ? opacity : 0, fadeMs, OUTLINE_COLOR);
+  const outline = (code: string | null, opacity: number) => outlinePaint(code ? opacity : 0, fadeMs);
 
   const perSlot = slots.map((slot, index) => {
     const { country, state } = splitCode(slot?.code ?? null);
     const parent = state ? state.split('-')[0] : null;
     const opacity = slot?.opacity ?? 0;
+    const countryFilter = countryFilterFor(country ?? '');
+    const parentFilter = countryFilterFor(parent ?? '');
+    const stateFilter = stateFilterFor(state ?? '');
+    const parentZoom = { maxzoom: ZOOM_THRESHOLD };
 
-    const countryLayer = fillLayer(
-      `${prefix}-countries-${index}`,
-      'countries',
-      countryFilterFor(country ?? ''),
-      paint(country, opacity),
-    );
-    const parentLayer = fillLayer(
-      `${prefix}-countries-parent-${index}`,
-      'countries',
-      countryFilterFor(parent ?? ''),
-      paint(parent, opacity),
-      { maxzoom: ZOOM_THRESHOLD },
-    );
-    const stateLayer = fillLayer(
-      `${prefix}-states-${index}`,
-      'states',
-      stateFilterFor(state ?? ''),
-      paint(state, opacity),
-    );
+    const countryLayer = fillLayer(`${prefix}-countries-${index}`, 'countries', countryFilter, paint(country, opacity));
+    const stateLayer = fillLayer(`${prefix}-states-${index}`, 'states', stateFilter, paint(state, opacity));
+
+    const countryOutline = lineLayer(`${prefix}-countries-outline-${index}`, 'countries', countryFilter, outline(country, opacity));
+    const stateOutline = lineLayer(`${prefix}-states-outline-${index}`, 'states', stateFilter, outline(state, opacity));
+    const states = [stateLayer, stateOutline];
+
+    if (!withParentCountry) return { countries: [countryLayer, countryOutline], states };
 
     return {
-      countries: withParentCountry ? [countryLayer, parentLayer] : [countryLayer],
-      states: [stateLayer],
+      countries: [
+        countryLayer,
+        fillLayer(`${prefix}-countries-parent-${index}`, 'countries', parentFilter, paint(parent, opacity), parentZoom),
+        countryOutline,
+        lineLayer(`${prefix}-countries-parent-outline-${index}`, 'countries', parentFilter, outline(parent, opacity), parentZoom),
+      ],
+      states,
     };
   });
 
