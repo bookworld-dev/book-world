@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import { countryCenter, hasFocusBounds, previewCountry } from '../geo';
+import type { LngLatTuple } from '../types';
 
 const PREVIEW_DELAY_MS = 300;
 const SEED_ZOOM = 3.6;
+
+const toLngLat = ([lng, lat]: LngLatTuple) => ({ lng, lat });
 
 type Actions = {
   noteActivity: () => void;
@@ -13,13 +16,13 @@ type Actions = {
   focus: (code: string, isCountry: boolean, fallback: { lng: number; lat: number }) => void;
 };
 
-export const useCountryIndex = (
+export const useCountrySearch = (
   mapRef: RefObject<MapRef | null>,
   bookCodes: Set<string>,
   selectedCode: string | null,
   { noteActivity, stopSpin, haltSpin, select, focus }: Actions,
 ) => {
-  const [indexHover, setIndexHover] = useState<string | null>(null);
+  const [searchHover, setSearchHover] = useState<string | null>(null);
   const selectedRef = useRef(selectedCode);
 
   useEffect(() => {
@@ -34,20 +37,20 @@ export const useCountryIndex = (
   });
 
   useEffect(() => {
-    if (!indexHover) return;
-    const id = window.setTimeout(() => preview(indexHover), PREVIEW_DELAY_MS);
+    if (!searchHover) return;
+    const id = window.setTimeout(() => preview(searchHover), PREVIEW_DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [indexHover]);
+  }, [searchHover]);
 
-  const onIndexHover = useCallback((code: string | null) => {
+  const onSearchHover = (code: string | null) => {
     noteActivity();
-    setIndexHover(code);
-  }, [noteActivity]);
+    setSearchHover(code);
+  };
 
-  const onIndexSelect = useCallback((code: string) => {
+  const onSearchSelect = (code: string) => {
     noteActivity();
     haltSpin();
-    setIndexHover(null);
+    setSearchHover(null);
 
     const map = mapRef.current?.getMap();
     const center = countryCenter(code);
@@ -55,7 +58,7 @@ export const useCountryIndex = (
     if (!bookCodes.has(code)) return previewCountry(map, code);
 
     select(code);
-    const fallback = { lng: center[0], lat: center[1] };
+    const fallback = toLngLat(center);
     if (hasFocusBounds(map, code, true)) return focus(code, true, fallback);
 
     map.stop();
@@ -63,7 +66,7 @@ export const useCountryIndex = (
     map.once('idle', () => {
       if (selectedRef.current === code) focus(code, true, fallback);
     });
-  }, [bookCodes, focus, haltSpin, mapRef, noteActivity, select]);
+  };
 
-  return { indexHover, onIndexHover, onIndexSelect };
+  return { searchHover, onSearchHover, onSearchSelect };
 };
