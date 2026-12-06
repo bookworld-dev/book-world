@@ -1,0 +1,23 @@
+.country-search-input {
+  width: 0;
+  padding: 0.15rem 0;
+  border: none;
+  border-bottom: 1px solid var(--country-search-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--country-search-ink);
+  font: inherit;
+  font-size: var(--country-search-size);
+  text-align: right;
+  text-transform: capitalize;
+  outline: none;
+  opacity: 0;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.country-search.is-open .country-search-input {
+  width: 10rem;
+  opacity: 1;
+}

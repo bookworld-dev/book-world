@@ -1,0 +1,105 @@
+.country-search-panel {
+  position: relative;
+  z-index: 0;
+}
+
+.country-search-panel::before {
+  content: "";
+  position: absolute;
+  inset: -2rem -1.75rem -1.25rem -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  --frost-feather: 2.25rem;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--frost-feather), #000 calc(100% - var(--frost-feather)), transparent);
+  -webkit-mask-composite: source-in;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.country-search-panel.has-results::before {
+  opacity: 1;
+}
+
+.country-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: right;
+}
+
+.country-search-results::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes country-search-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.country-search-result {
+  animation: country-search-fade-in 0.3s ease both;
+}
+
+.country-search-item {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.12rem 0;
+  border: none;
+  background: transparent;
+  color: var(--country-search-ink);
+  font: inherit;
+  font-size: var(--country-search-size);
+  line-height: 1.4;
+  text-align: right;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.country-search-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 1.5px;
+  margin-right: 0.25rem;
+  vertical-align: 0.35em;
+  background: #5f8f4a;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: right center;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.country-search-item:focus-visible {
+  outline: none;
+}
+
+.country-search-item.is-active {
+  color: #5f8f4a;
+}
+
+.country-search-item.is-active::before {
+  opacity: 1;
+  transform: scaleX(1);
+}

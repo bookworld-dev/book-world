@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import { countryCenter, hasFocusBounds, previewCountry } from '../geo';
+import type { LngLatTuple } from '../types';
 
 const PREVIEW_DELAY_MS = 300;
 const SEED_ZOOM = 3.6;
+
+const toLngLat = ([lng, lat]: LngLatTuple) => ({ lng, lat });
 
 type Actions = {
   noteActivity: () => void;
@@ -39,12 +42,12 @@ export const useCountrySearch = (
     return () => window.clearTimeout(id);
   }, [searchHover]);
 
-  const onSearchHover = useCallback((code: string | null) => {
+  const onSearchHover = (code: string | null) => {
     noteActivity();
     setSearchHover(code);
-  }, [noteActivity]);
+  };
 
-  const onSearchSelect = useCallback((code: string) => {
+  const onSearchSelect = (code: string) => {
     noteActivity();
     haltSpin();
     setSearchHover(null);
@@ -55,7 +58,7 @@ export const useCountrySearch = (
     if (!bookCodes.has(code)) return previewCountry(map, code);
 
     select(code);
-    const fallback = { lng: center[0], lat: center[1] };
+    const fallback = toLngLat(center);
     if (hasFocusBounds(map, code, true)) return focus(code, true, fallback);
 
     map.stop();
@@ -63,7 +66,7 @@ export const useCountrySearch = (
     map.once('idle', () => {
       if (selectedRef.current === code) focus(code, true, fallback);
     });
-  }, [bookCodes, focus, haltSpin, mapRef, noteActivity, select]);
+  };
 
   return { searchHover, onSearchHover, onSearchSelect };
 };
