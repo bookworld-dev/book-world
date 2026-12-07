@@ -62,6 +62,7 @@
 
   .country-search.is-open .country-search-results {
     max-height: calc(100dvh - 1.25rem - 3rem - 0.6rem - 1rem);
+    max-height: calc(var(--app-height) - 1.25rem - 3rem - 0.6rem - 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

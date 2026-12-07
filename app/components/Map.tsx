@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMap from 'react-map-gl/mapbox';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
@@ -44,6 +44,32 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [readingMore, setReadingMore] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const narrow = useNarrowView();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      const viewport = window.visualViewport;
+      if (!isNarrowView() || !viewport) {
+        root.style.removeProperty('--app-height');
+        root.style.removeProperty('--app-top');
+        return;
+      }
+      root.style.setProperty('--app-height', `${viewport.height}px`);
+      root.style.setProperty('--app-top', `${viewport.offsetTop}px`);
+      mapRef.current?.getMap()?.resize();
+    };
+    sync();
+    window.visualViewport?.addEventListener('resize', sync);
+    window.visualViewport?.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
+    return () => {
+      window.visualViewport?.removeEventListener('resize', sync);
+      window.visualViewport?.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      root.style.removeProperty('--app-height');
+      root.style.removeProperty('--app-top');
+    };
+  }, []);
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);

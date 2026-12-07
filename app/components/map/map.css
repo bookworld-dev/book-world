@@ -6,6 +6,23 @@
   background: #ffffff;
 }
 
+@media (max-width: 640px) {
+  html,
+  body {
+    overflow: hidden;
+  }
+
+  .map-stage {
+    position: fixed;
+    top: var(--app-top, 0px);
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-height);
+  }
+}
+
 .map-hover-label {
   position: absolute;
   background: white;

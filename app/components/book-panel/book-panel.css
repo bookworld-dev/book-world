@@ -315,6 +315,7 @@
   .book-panel {
     --book-panel-max-height: calc(100vh - 24px);
     --book-panel-max-height: calc(100dvh - 24px);
+    --book-panel-max-height: calc(var(--app-height) - 24px);
     --book-text-room: 140px;
     --book-cover-width: min(
       calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
