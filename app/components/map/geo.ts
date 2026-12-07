@@ -107,6 +107,11 @@ const focusPadding = (map: MapboxMap) => {
 
 export type FocusFrame = { center: LngLatTuple; zoomCap: number | null };
 
+const zoomAboveMin = (map: MapboxMap, zoom: number) => {
+  const floor = map.getMinZoom() + 0.01;
+  return Math.max(floor, Math.min(zoom, Math.max(MAP_MAX_ZOOM, floor)));
+};
+
 const focusNarrow = (map: MapboxMap, bounds: BoundsTuple): FocusFrame => {
   const padding = focusPadding(map);
   const camera = map.cameraForBounds(bounds, { padding, maxZoom: MAP_MAX_ZOOM });
@@ -116,14 +121,15 @@ const focusNarrow = (map: MapboxMap, bounds: BoundsTuple): FocusFrame => {
     return { center, zoomCap: null };
   }
 
-  map.setMaxZoom(camera.zoom);
+  const zoom = zoomAboveMin(map, camera.zoom);
+  map.setMaxZoom(zoom);
   map.easeTo({
     center: camera.center ?? center,
-    zoom: camera.zoom,
+    zoom,
     padding: NO_PADDING,
     ...FOCUS_EASE,
   });
-  return { center, zoomCap: camera.zoom };
+  return { center, zoomCap: zoom };
 };
 
 export const focusLocation = (

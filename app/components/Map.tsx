@@ -10,7 +10,7 @@ import { COUNTRIES } from '@/app/lib/countries';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import CountrySearch from './country-search/CountrySearch';
-import { isNarrowView } from './narrow';
+import { isNarrowView, useNarrowView } from './narrow';
 import { configureGlobeBasemap } from './map/basemap';
 import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, MAP_MAX_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
@@ -42,6 +42,8 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [mapReady, setMapReady] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [readingMore, setReadingMore] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const narrow = useNarrowView();
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
@@ -51,6 +53,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   const select = useCallback((code: string | null) => {
     noteActivity();
     if (code) rememberZoom();
+    setSearchOpen(false);
     setReadingMore(code !== null && isNarrowView());
     setSelectedCode(code);
   }, [noteActivity, rememberZoom]);
@@ -63,7 +66,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   );
   const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
-  const selectedName = selectedCode ? locations.names[selectedCode] ?? null : null;
+  const frosted = readingMore || (searchOpen && narrow);
 
   const onExpandedChange = useCallback((expanded: boolean) => {
     noteActivity();
@@ -124,8 +127,9 @@ const WorldMap = ({ activeLocations }: Props) => {
       {hover?.name && !selectedCode && <MapHoverLabel hover={hover} />}
 
       <div
-        className={`map-frost-overlay${readingMore ? ' is-active' : ''}`}
+        className={`map-frost-overlay${frosted ? ' is-active' : ''}`}
         onClick={() => {
+          if (searchOpen && isNarrowView()) return setSearchOpen(false);
           if (isNarrowView()) select(null);
           else setReadingMore(false);
         }}
@@ -133,7 +137,6 @@ const WorldMap = ({ activeLocations }: Props) => {
 
       <BookDetails
         locationCode={selectedCode}
-        locationName={selectedName}
         expanded={readingMore}
         onExpandedChange={onExpandedChange}
       />
@@ -143,6 +146,8 @@ const WorldMap = ({ activeLocations }: Props) => {
         activeCode={searchHover ?? selectedCountry}
         ready={introDone}
         hidden={selectedCode !== null}
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
         onHover={onSearchHover}
         onSelect={onSearchSelect}
       />

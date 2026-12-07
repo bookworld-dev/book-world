@@ -27,3 +27,52 @@
   align-items: center;
   gap: 0.4rem;
 }
+
+@media (max-width: 640px) {
+  .country-search {
+    right: max(0.45rem, env(safe-area-inset-right, 0px));
+  }
+
+  .country-search-bar {
+    gap: 0;
+  }
+
+  .country-search-input {
+    min-width: 0;
+  }
+
+  .country-search.is-open .country-search-bar {
+    flex-direction: row-reverse;
+    gap: 0.45rem;
+  }
+
+  .country-search.is-open .country-search-bar .country-search-input {
+    width: min(16rem, calc(100vw - 34px - 1.8rem));
+    font-size: 1.05rem;
+  }
+
+  .country-search.is-open .country-search-panel {
+    width: min(16rem, calc(100vw - 34px - 1.8rem));
+    margin-right: calc(34px + 0.45rem);
+    min-height: 0;
+    max-height: calc(100dvh - 7rem);
+  }
+
+  .country-search.is-open .country-search-results {
+    max-height: 100%;
+  }
+
+  .country-search.is-open .country-search-panel::before {
+    opacity: 0;
+  }
+
+  .country-search.is-open .country-search-item {
+    font-size: 1.35rem;
+    line-height: 1.35;
+    padding: 0.4rem 0;
+  }
+
+  .country-search.is-open .country-search-item::before {
+    display: none;
+  }
+}
