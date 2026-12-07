@@ -28,18 +28,13 @@ const CountrySearch = ({
   onHover,
   onSelect,
 }: Props) => {
-  const [query, setQuery] = useState('');
-  const [openSeen, setOpenSeen] = useState(open);
+  const [draft, setDraft] = useState('');
+  const query = open ? draft : '';
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const wasOpen = useRef(open);
   const results = searchCountries(countries, query);
   const concealed = hidden || !ready;
-
-  if (open !== openSeen) {
-    setOpenSeen(open);
-    if (!open) setQuery('');
-  }
 
   useEffect(() => {
     if (wasOpen.current && !open) onHover(null);
@@ -48,12 +43,13 @@ const CountrySearch = ({
 
   const close = () => {
     onOpenChange(false);
-    setQuery('');
+    setDraft('');
     onHover(null);
   };
 
   const toggle = () => {
     if (open) return close();
+    setDraft('');
     onOpenChange(true);
     inputRef.current?.focus();
   };
@@ -82,7 +78,7 @@ const CountrySearch = ({
           open={open}
           query={query}
           firstCode={results[0]?.code ?? null}
-          onQueryChange={setQuery}
+          onQueryChange={setDraft}
           onChoose={choose}
           onClose={close}
           onTabToResults={() => listRef.current?.querySelector('button')?.focus()}

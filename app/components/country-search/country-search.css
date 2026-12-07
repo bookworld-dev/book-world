@@ -28,6 +28,7 @@
   gap: 0.4rem;
 }
 
+/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
   .country-search {
     right: max(0.45rem, env(safe-area-inset-right, 0px));
@@ -61,8 +62,7 @@
   }
 
   .country-search.is-open .country-search-results {
-    max-height: calc(100dvh - 1.25rem - 3rem - 0.6rem - 1rem);
-    max-height: calc(var(--app-height) - 1.25rem - 3rem - 0.6rem - 1rem);
+    max-height: calc(var(--viewport-height) - 1.25rem - 3rem - 0.6rem - 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

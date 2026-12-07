@@ -23,8 +23,16 @@ const lowering = (shift: number): ExpandVisual => ({
   instant: true,
 });
 
-export const useBookExpand = (expanded: boolean, resetKey: number, immediate = false) => {
-  const openNow = immediate && expanded;
+type BookExpandOptions = {
+  startExpanded?: boolean;
+};
+
+export const useBookExpand = (
+  expanded: boolean,
+  resetKey: number,
+  { startExpanded = false }: BookExpandOptions = {},
+) => {
+  const openNow = startExpanded && expanded;
   const [expand, setExpand] = useState<ExpandVisual>(openNow ? OPENED : IDLE_EXPAND);
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);

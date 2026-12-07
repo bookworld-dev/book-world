@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
+import { isNarrowView } from '@/app/components/narrow';
 import { tintLand } from '../basemap';
 import { MAP_MAX_ZOOM } from '../constants';
 import { focusLocation, recenterGlobe } from '../geo';
@@ -10,7 +11,6 @@ export const useCountryFocus = (mapRef: RefObject<MapRef | null>, selectedCode: 
   const wasFocused = useRef(false);
   const skipRecenter = useRef(false);
   const returnZoom = useRef<number | null>(null);
-  const [zoomCap, setZoomCap] = useState<number | null>(null);
 
   const rememberZoom = useCallback(() => {
     const map = mapRef.current?.getMap();
@@ -21,10 +21,7 @@ export const useCountryFocus = (mapRef: RefObject<MapRef | null>, selectedCode: 
     const map = mapRef.current?.getMap();
     if (!map) return;
     map.setMaxZoom(MAP_MAX_ZOOM);
-    const frame = focusLocation(map, code, isCountry, fallback);
-    focusCenter.current = frame.center;
-    setZoomCap(frame.zoomCap);
-    if (frame.zoomCap == null) map.setMaxZoom(MAP_MAX_ZOOM);
+    focusCenter.current = focusLocation(map, code, isCountry, fallback, isNarrowView());
   }, [mapRef]);
 
   const releaseWithoutRecenter = useCallback(() => {
@@ -55,5 +52,5 @@ export const useCountryFocus = (mapRef: RefObject<MapRef | null>, selectedCode: 
     recenterGlobe(map, focusCenter.current, zoom);
   }, [mapRef, selectedCode]);
 
-  return { focus, rememberZoom, releaseWithoutRecenter, zoomCap };
+  return { focus, rememberZoom, releaseWithoutRecenter };
 };

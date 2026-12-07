@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import ReactMap from 'react-map-gl/mapbox';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
@@ -11,6 +11,7 @@ import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import CountrySearch from './country-search/CountrySearch';
 import { isNarrowView, useNarrowView } from './narrow';
+import { useAppViewport } from './useAppViewport';
 import { configureGlobeBasemap } from './map/basemap';
 import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, MAP_MAX_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
@@ -44,37 +45,12 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [readingMore, setReadingMore] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const narrow = useNarrowView();
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const sync = () => {
-      const viewport = window.visualViewport;
-      if (!isNarrowView() || !viewport) {
-        root.style.removeProperty('--app-height');
-        root.style.removeProperty('--app-top');
-        return;
-      }
-      root.style.setProperty('--app-height', `${viewport.height}px`);
-      root.style.setProperty('--app-top', `${viewport.offsetTop}px`);
-      mapRef.current?.getMap()?.resize();
-    };
-    sync();
-    window.visualViewport?.addEventListener('resize', sync);
-    window.visualViewport?.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    return () => {
-      window.visualViewport?.removeEventListener('resize', sync);
-      window.visualViewport?.removeEventListener('scroll', sync);
-      window.removeEventListener('resize', sync);
-      root.style.removeProperty('--app-height');
-      root.style.removeProperty('--app-top');
-    };
-  }, []);
+  useAppViewport(() => mapRef.current?.getMap()?.resize());
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
   const { introDone, noteActivity, stopSpin, haltSpin, onZoomStart } = useGlobeMotion(mapRef, mapReady, selectedCode);
-  const { focus, rememberZoom, releaseWithoutRecenter, zoomCap } = useCountryFocus(mapRef, selectedCode);
+  const { focus, rememberZoom, releaseWithoutRecenter } = useCountryFocus(mapRef, selectedCode);
 
   const select = useCallback((code: string | null) => {
     noteActivity();
@@ -140,7 +116,7 @@ const WorldMap = ({ activeLocations }: Props) => {
           cursor="crosshair"
           onLoad={onLoad}
           minZoom={0.5}
-          maxZoom={selectedCode && zoomCap != null ? zoomCap : MAP_MAX_ZOOM}
+          maxZoom={MAP_MAX_ZOOM}
           maxPitch={0}
           dragRotate={false}
           touchPitch={false}

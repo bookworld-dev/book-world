@@ -6,6 +6,7 @@
   background: #ffffff;
 }
 
+/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
   html,
   body {
@@ -14,12 +15,10 @@
 
   .map-stage {
     position: fixed;
-    top: var(--app-top, 0px);
+    top: var(--viewport-top);
     left: 0;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    height: var(--app-height);
+    height: var(--viewport-height);
   }
 }
 
