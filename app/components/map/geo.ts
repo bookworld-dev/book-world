@@ -106,40 +106,6 @@ const focusPadding = (map: MapboxMap) => {
 
 export type FocusFrame = { center: LngLatTuple; zoomCap: number | null };
 
-const GLOBE_TILE_SIZE = 512;
-
-// Globe diameter is worldSize / π - 2. Solve for the zoom whose disk fits
-// inside the shorter screen edge with the same inset used for country bounds.
-const globeFitZoom = (map: MapboxMap) => {
-  const { clientWidth, clientHeight } = map.getContainer();
-  const limit = Math.min(clientWidth, clientHeight) * (1 - 2 * FOCUS_EDGE_FRAC);
-  return Math.log2(Math.max(limit + 2, 1) * Math.PI / GLOBE_TILE_SIZE);
-};
-
-const holdNarrowZoom = (map: MapboxMap, center: LngLatTuple, zoom: number) => {
-  const floor = Math.min(map.getMinZoom(), zoom - 0.01);
-  if (map.getMinZoom() > floor) map.setMinZoom(floor);
-  map.setMaxZoom(Math.max(zoom, map.getMinZoom() + 0.01));
-  map.easeTo({
-    center,
-    zoom,
-    padding: NO_PADDING,
-    ...FOCUS_EASE,
-  });
-};
-
-const focusNarrow = (map: MapboxMap, bounds: BoundsTuple): FocusFrame => {
-  const padding = focusPadding(map);
-  const cap = globeFitZoom(map);
-  if (map.getMinZoom() > cap) map.setMinZoom(cap - 0.01);
-
-  const camera = map.cameraForBounds(bounds, { padding, maxZoom: cap });
-  const center = boundsCenter(bounds);
-  const zoom = Math.min(camera?.zoom ?? cap, cap);
-  holdNarrowZoom(map, center, zoom);
-  return { center, zoomCap: zoom };
-};
-
 export const focusLocation = (
   map: MapboxMap,
   code: string,
@@ -149,8 +115,6 @@ export const focusLocation = (
   map.stop();
   const bounds = FOCUS_BOUNDS_OVERRIDES[code] ?? sourceBounds(map, code, isCountry);
   const narrow = isNarrowView();
-
-  if (bounds && narrow) return focusNarrow(map, bounds);
 
   if (bounds) {
     map.fitBounds(bounds, {
@@ -163,9 +127,8 @@ export const focusLocation = (
 
   const center: LngLatTuple = [fallback.lng, fallback.lat];
   if (narrow) {
-    const zoom = globeFitZoom(map);
-    holdNarrowZoom(map, center, zoom);
-    return { center, zoomCap: zoom };
+    map.easeTo({ center, zoom: map.getZoom(), ...FOCUS_EASE });
+    return { center, zoomCap: null };
   }
 
   map.easeTo({
