@@ -10,8 +10,9 @@ import { COUNTRIES } from '@/app/lib/countries';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import CountrySearch from './country-search/CountrySearch';
+import { isNarrowView } from './narrow';
 import { configureGlobeBasemap } from './map/basemap';
-import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
+import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, MAP_MAX_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
 import { useCountrySearch } from './map/hooks/useCountrySearch';
@@ -45,12 +46,12 @@ const WorldMap = ({ activeLocations }: Props) => {
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
   const { introDone, noteActivity, stopSpin, haltSpin, onZoomStart } = useGlobeMotion(mapRef, mapReady, selectedCode);
-  const { focus, rememberZoom, releaseWithoutRecenter } = useCountryFocus(mapRef, selectedCode);
+  const { focus, rememberZoom, releaseWithoutRecenter, zoomCap } = useCountryFocus(mapRef, selectedCode);
 
   const select = useCallback((code: string | null) => {
     noteActivity();
     if (code) rememberZoom();
-    setReadingMore(false);
+    setReadingMore(code !== null && isNarrowView());
     setSelectedCode(code);
   }, [noteActivity, rememberZoom]);
 
@@ -110,7 +111,7 @@ const WorldMap = ({ activeLocations }: Props) => {
           cursor="crosshair"
           onLoad={onLoad}
           minZoom={0.5}
-          maxZoom={7}
+          maxZoom={selectedCode && zoomCap != null ? zoomCap : MAP_MAX_ZOOM}
           maxPitch={0}
           dragRotate={false}
           touchPitch={false}
@@ -124,7 +125,10 @@ const WorldMap = ({ activeLocations }: Props) => {
 
       <div
         className={`map-frost-overlay${readingMore ? ' is-active' : ''}`}
-        onClick={() => setReadingMore(false)}
+        onClick={() => {
+          if (isNarrowView()) select(null);
+          else setReadingMore(false);
+        }}
       />
 
       <BookDetails

@@ -1,6 +1,8 @@
 import { LngLatBounds } from 'mapbox-gl';
 import type { ExpressionSpecification, Map as MapboxMap } from 'mapbox-gl';
+import { isNarrowView } from '@/app/components/narrow';
 import { getCountryCenter } from '@/app/lib/countries';
+import { MAP_MAX_ZOOM } from './constants';
 import type { BoundsTuple, LngLatTuple } from './types';
 
 const FOCUS_DURATION_MS = 1400;
@@ -103,14 +105,38 @@ const focusPadding = (map: MapboxMap) => {
   return { top: y, bottom: y, left: x, right: x };
 };
 
+export type FocusFrame = { center: LngLatTuple; zoomCap: number | null };
+
+const focusNarrow = (map: MapboxMap, bounds: BoundsTuple): FocusFrame => {
+  const padding = focusPadding(map);
+  const camera = map.cameraForBounds(bounds, { padding, maxZoom: MAP_MAX_ZOOM });
+  const center = boundsCenter(bounds);
+  if (camera?.zoom == null) {
+    map.fitBounds(bounds, { padding, ...FOCUS_EASE });
+    return { center, zoomCap: null };
+  }
+
+  map.setMaxZoom(camera.zoom);
+  map.easeTo({
+    center: camera.center ?? center,
+    zoom: camera.zoom,
+    padding: NO_PADDING,
+    ...FOCUS_EASE,
+  });
+  return { center, zoomCap: camera.zoom };
+};
+
 export const focusLocation = (
   map: MapboxMap,
   code: string,
   isCountry: boolean,
   fallback: { lng: number; lat: number },
-): LngLatTuple => {
+): FocusFrame => {
   map.stop();
   const bounds = FOCUS_BOUNDS_OVERRIDES[code] ?? sourceBounds(map, code, isCountry);
+  const narrow = isNarrowView();
+
+  if (bounds && narrow) return focusNarrow(map, bounds);
 
   if (bounds) {
     map.fitBounds(bounds, {
@@ -118,16 +144,21 @@ export const focusLocation = (
       maxZoom: isCountry ? COUNTRY_FOCUS_MAX_ZOOM : STATE_FOCUS_MAX_ZOOM,
       ...FOCUS_EASE,
     });
-    return boundsCenter(bounds);
+    return { center: boundsCenter(bounds), zoomCap: null };
   }
 
   const center: LngLatTuple = [fallback.lng, fallback.lat];
+  if (narrow) {
+    map.easeTo({ center, zoom: map.getZoom(), ...FOCUS_EASE });
+    return { center, zoomCap: null };
+  }
+
   map.easeTo({
     center,
     zoom: Math.max(map.getZoom(), isCountry ? COUNTRY_FOCUS_ZOOM : STATE_FOCUS_ZOOM),
     ...FOCUS_EASE,
   });
-  return center;
+  return { center, zoomCap: null };
 };
 
 export const recenterGlobe = (map: MapboxMap, center: LngLatTuple | null, zoom: number | null) => {
