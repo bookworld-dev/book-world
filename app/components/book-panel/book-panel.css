@@ -226,6 +226,12 @@
   transition: none;
 }
 
+.book-panel-hero {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
 .book-panel-meta {
   display: flex;
   flex-direction: row;
@@ -302,6 +308,14 @@
 
 /* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
+  .book-title {
+    font-size: 18px;
+  }
+
+  .book-author {
+    font-size: 14px;
+  }
+
   .book-panel-details.is-open .book-panel-details-inner {
     padding-right: 0;
     scrollbar-width: none;
@@ -315,19 +329,95 @@
   }
 
   .book-panel {
-    --book-panel-max-height: calc(var(--viewport-height) - 24px);
-    --book-text-room: 140px;
-    --book-cover-width: min(
-      calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
-      calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
-    );
-    left: 50%;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    padding: 0 0 12px;
-    transform: translate(-50%, calc(-1 * var(--book-expand-shift)));
+    --book-panel-max-height: calc(var(--viewport-height) - 16px);
+    top: max(8px, env(safe-area-inset-top, 0px));
+    right: 12px;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    width: auto;
+    max-height: var(--book-panel-max-height);
+    padding: 14px 14px 12px;
+    transform: none;
+    display: flex;
+    flex-direction: column;
   }
 
-  .book-panel > .book-fade-cover {
-    text-align: center;
+  .book-panel.is-shift-instant {
+    transform: none;
+  }
+
+  .book-panel-body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .book-panel-location-tags {
+    order: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+  }
+
+  .book-panel-hero {
+    order: 1;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .book-panel-meta {
+    margin-top: 0;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .book-panel-cover {
+    width: 4.75rem;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  .book-panel-description-slot {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+  }
+
+  .book-desc-preview {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0;
+    padding-right: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-description.is-preview {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    display: block;
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .book-panel-details {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-panel-details.is-open {
+    margin-top: 0;
+  }
+
+  .book-panel-details.is-open .book-panel-details-inner {
+    flex: 1;
+    min-height: 0;
   }
 }

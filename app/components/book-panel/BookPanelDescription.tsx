@@ -31,8 +31,6 @@ const BookPanelDescription = ({
       ref={previewRef}
       className={cx(
         'book-desc-preview',
-        'book-fade',
-        'book-fade-desc',
         expand.readMoreFaded && 'is-faded',
         expand.readMoreCollapsed && 'is-collapsed',
       )}
