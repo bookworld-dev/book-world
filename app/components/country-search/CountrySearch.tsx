@@ -15,27 +15,45 @@ type Props = {
   activeCode: string | null;
   ready: boolean;
   hidden: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onHover: (code: string | null) => void;
   onSelect: (code: string) => void;
 };
 
-const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect }: Props) => {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
+const CountrySearch = ({
+  countries,
+  activeCode,
+  ready,
+  hidden,
+  open,
+  onOpenChange,
+  onHover,
+  onSelect,
+}: Props) => {
+  const [draft, setDraft] = useState('');
+  const query = open ? draft : '';
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const wasOpen = useRef(open);
   const results = searchCountries(countries, query);
   const concealed = hidden || !ready;
 
+  useEffect(() => {
+    if (wasOpen.current && !open) onHover(null);
+    wasOpen.current = open;
+  }, [open, onHover]);
+
   const close = () => {
-    setOpen(false);
-    setQuery('');
+    onOpenChange(false);
+    setDraft('');
     onHover(null);
   };
 
   const toggle = () => {
     if (open) return close();
-    setOpen(true);
+    setDraft('');
+    onOpenChange(true);
     inputRef.current?.focus();
   };
 
@@ -66,7 +84,10 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
   }, [open]);
 
   return (
-    <div className={cx('country-search', open && 'is-open', concealed && 'is-hidden')} aria-hidden={concealed}>
+    <div
+      className={cx('country-search', open && 'is-open', concealed && 'is-hidden')}
+      aria-hidden={concealed}
+    >
       <SearchResults
         ref={listRef}
         results={results}
@@ -81,7 +102,7 @@ const CountrySearch = ({ countries, activeCode, ready, hidden, onHover, onSelect
           open={open}
           query={query}
           firstCode={results[0]?.code ?? null}
-          onQueryChange={setQuery}
+          onQueryChange={setDraft}
           onChoose={choose}
           onClose={close}
           onTabToResults={() => listRef.current?.querySelector('button')?.focus()}
