@@ -580,6 +580,8 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateY(calc(-1 * var(--book-expand-shift)));
     transition: transform var(--book-expand-duration) var(--book-expand-ease);
   }
@@ -588,18 +590,47 @@
     transition: none;
   }
 
-  .book-read-more--mobile-dock {
-    position: fixed;
-    left: max(14px, env(safe-area-inset-left, 0px));
-    bottom: var(--map-bottom-control-bottom, 1.25rem);
-    z-index: 11;
-    display: grid;
-    place-items: center start;
-    height: var(--map-bottom-control-height, 34px);
+  .book-panel-mobile-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 12px;
+    min-height: var(--map-bottom-control-height, 34px);
+    margin-top: 12px;
+    pointer-events: auto;
+  }
+
+  .book-panel-mobile-actions--close-only {
+    justify-content: flex-end;
+  }
+
+  .book-read-more--mobile-bar {
     margin: 0;
     padding: 0;
     line-height: 1;
     flex-shrink: 0;
+  }
+
+  .book-panel-mobile-actions .book-panel-close-btn {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--map-bottom-control-height, 34px);
+    height: var(--map-bottom-control-height, 34px);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #4a4a4a;
+    cursor: crosshair;
+  }
+
+  .book-panel-mobile-actions .book-panel-close-btn svg {
+    width: 32px;
+    height: 32px;
   }
 
   .book-panel-hero {

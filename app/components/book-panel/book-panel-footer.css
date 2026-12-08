@@ -1,38 +1,3 @@
 .book-panel-footer {
   display: none;
 }
-
-@media (max-width: 640px) {
-  .book-panel-footer {
-    position: fixed;
-    right: max(0.45rem, env(safe-area-inset-right, 0px));
-    bottom: var(--map-bottom-control-bottom, 1.25rem);
-    z-index: 11;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: flex-end;
-    height: var(--map-bottom-control-height, 34px);
-    margin: 0;
-    padding: 0;
-    pointer-events: auto;
-  }
-
-  .book-panel-close-btn {
-    appearance: none;
-    display: grid;
-    place-items: center;
-    width: var(--map-bottom-control-height, 34px);
-    height: var(--map-bottom-control-height, 34px);
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: #4a4a4a;
-    cursor: crosshair;
-  }
-
-  .book-panel-close-btn svg {
-    width: 32px;
-    height: 32px;
-  }
-}

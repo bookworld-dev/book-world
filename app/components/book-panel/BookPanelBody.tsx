@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { RandomBook } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
-import { RetryIcon } from './BookPanelIcons';
+import { CloseIcon, RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
 import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
@@ -23,6 +23,7 @@ type Props = {
   onShuffle: () => void;
   onReadMore: () => void;
   onCollapse: () => void;
+  onClose: () => void;
 };
 
 const BookPanelBody = ({
@@ -38,6 +39,7 @@ const BookPanelBody = ({
   onShuffle,
   onReadMore,
   onCollapse,
+  onClose,
 }: Props) => {
   const narrow = useNarrowView();
   const entering = useEnterAnimation();
@@ -110,15 +112,32 @@ const BookPanelBody = ({
         </div>
       )}
       </div>
-      {showDockedReadMore && (
-        <button
-          type="button"
-          className="book-read-more book-read-more--mobile-dock"
-          onClick={onReadMore}
-          disabled={expandBusy}
+      {narrow && (
+        <div
+          className={cx(
+            'book-panel-mobile-actions',
+            !showDockedReadMore && 'book-panel-mobile-actions--close-only',
+          )}
         >
-          Read more
-        </button>
+          {showDockedReadMore && (
+            <button
+              type="button"
+              className="book-read-more book-read-more--mobile-bar"
+              onClick={onReadMore}
+              disabled={expandBusy}
+            >
+              Read more
+            </button>
+          )}
+          <button
+            type="button"
+            className="book-panel-close-btn"
+            onClick={onClose}
+            aria-label="Close book"
+          >
+            <CloseIcon />
+          </button>
+        </div>
       )}
     </div>
   );
