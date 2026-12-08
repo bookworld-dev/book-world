@@ -22,7 +22,7 @@
   width: 100%;
   margin: 0;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.55s ease;
 }
 
 .book-description.is-preview {
@@ -293,9 +293,7 @@
     flex: 1 1 100%;
     width: 100%;
     min-width: 0;
-    transition:
-      max-width var(--book-expand-duration) var(--book-expand-ease),
-      opacity 0.5s ease 0.32s;
+    transition: max-width var(--book-expand-duration) var(--book-expand-ease);
   }
 
   .book-panel.is-expanded .book-panel-hero-main {
@@ -303,10 +301,16 @@
     width: auto;
     max-width: calc(100% - 7.25rem - 14px);
     opacity: 0;
+    transition:
+      max-width var(--book-expand-duration) var(--book-expand-ease),
+      opacity 0.5s ease;
   }
 
   .book-panel.is-expanded.is-expand-details-visible .book-panel-hero-main {
     opacity: 1;
+    transition:
+      max-width var(--book-expand-duration) var(--book-expand-ease),
+      opacity 0.5s ease 0.32s;
   }
 
   .book-panel.is-expanded .book-panel-meta {
@@ -520,7 +524,7 @@
     flex: 1;
     min-height: 0;
     transform: translateY(calc(-1 * var(--book-expand-shift)));
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--book-expand-duration) var(--book-expand-ease);
   }
 
   .book-panel.is-shift-instant .book-panel-shift {

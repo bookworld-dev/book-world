@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { isNarrowView } from '@/app/components/narrow';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { DESKTOP_EXPAND_DETAILS_DELAY_MS } from '../constants';
+import { DESKTOP_EXPAND_DETAILS_DELAY_MS, DESKTOP_EXPAND_DURATION_MS } from '../constants';
 import { desktopExpandedPanelHeight, fitExpandedDetails, measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
@@ -27,11 +27,10 @@ const EXPANDING_LAYOUT: ExpandVisual = {
   shift: 0,
   instant: false,
 };
-const lowering = (shift: number): ExpandVisual => ({
-  ...IDLE_EXPAND,
-  readMoreFaded: true,
+const collapsingShift = (shift: number): ExpandVisual => ({
+  ...EXPANDING_LAYOUT,
   shift,
-  instant: true,
+  instant: shift === 0,
 });
 
 type BookExpandOptions = {
@@ -53,11 +52,13 @@ export const useBookExpand = (
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const openShift = useRef(0);
+  const collapsedPanelHeightRef = useRef<number | null>(null);
 
   if (shownKey !== resetKey) {
     setShownKey(resetKey);
     setExpand(openNow ? OPENED : IDLE_EXPAND);
     setPanelLayoutHeight(null);
+    collapsedPanelHeightRef.current = null;
   }
 
   const open = () => {
@@ -69,7 +70,10 @@ export const useBookExpand = (
             const panel = panelRef.current;
             const details = detailsInnerRef.current;
             if (details) details.scrollTop = 0;
-            if (panel) setPanelLayoutHeight(panel.offsetHeight);
+            if (panel) {
+              collapsedPanelHeightRef.current = panel.offsetHeight;
+              setPanelLayoutHeight(panel.offsetHeight);
+            }
             const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
             openShift.current = shift;
             setDetailsMaxHeight(detailsHeight);
@@ -105,18 +109,56 @@ export const useBookExpand = (
     ]);
   };
 
-  const close = () => runSequence([
-    ...(expand.detailsMounted
-      ? [{ after: 'frame' as const, run: () => setExpand(lowering(openShift.current)) }]
-      : []),
-  {
-    after: 'frame',
-    run: () => {
-      setPanelLayoutHeight(null);
+  const close = () => {
+    if (!isNarrowView()) {
+      if (!expand.detailsMounted) {
+        setPanelLayoutHeight(null);
+        setExpand(IDLE_EXPAND);
+        return () => {};
+      }
+
+      return runSequence([
+        { after: 'frame', run: () => setExpand(EXPANDING_LAYOUT) },
+        {
+          after: DESKTOP_EXPAND_DETAILS_DELAY_MS,
+          run: () => {
+            const stored = collapsedPanelHeightRef.current;
+            if (stored !== null) {
+              setPanelLayoutHeight(stored);
+              return;
+            }
+            const panel = panelRef.current;
+            if (panel) setPanelLayoutHeight(panel.offsetHeight);
+          },
+        },
+        {
+          after: DESKTOP_EXPAND_DURATION_MS,
+          run: () => {
+            setPanelLayoutHeight(null);
+            setDetailsMaxHeight(null);
+            setExpand(IDLE_EXPAND);
+          },
+        },
+      ]);
+    }
+
+    if (!expand.detailsMounted) {
       setExpand(IDLE_EXPAND);
-    },
-  },
-  ]);
+      return () => {};
+    }
+
+    return runSequence([
+      { after: 'frame', run: () => setExpand(EXPANDING_LAYOUT) },
+      {
+        after: DESKTOP_EXPAND_DETAILS_DELAY_MS,
+        run: () => setExpand(collapsingShift(openShift.current)),
+      },
+      {
+        after: DESKTOP_EXPAND_DURATION_MS,
+        run: () => setExpand(IDLE_EXPAND),
+      },
+    ]);
+  };
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));
 
