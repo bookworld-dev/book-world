@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import type { Book } from '@/app/lib/types';
+import type { RandomBook } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 import { RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
@@ -11,7 +11,7 @@ import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
-  book: Book;
+  book: RandomBook;
   locationCode: string;
   locationNames: Record<string, string>;
   canShuffle: boolean;
@@ -69,7 +69,11 @@ const BookPanelBody = ({
               </div>
             )}
           </div>
-          <BookPanelLocationTags locationCode={locationCode} locationNames={locationNames} />
+          <BookPanelLocationTags
+            locationCode={locationCode}
+            locationNames={locationNames}
+            bookLocationCodes={book.locationCodes}
+          />
         </div>
         <img
           className="book-panel-cover book-fade book-fade-cover"

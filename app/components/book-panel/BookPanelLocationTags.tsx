@@ -6,10 +6,11 @@ import { locationTags } from './locationTags';
 type Props = {
   locationCode: string;
   locationNames: Record<string, string>;
+  bookLocationCodes?: string[];
 };
 
-const BookPanelLocationTags = ({ locationCode, locationNames }: Props) => {
-  const tags = locationTags(locationCode, locationNames);
+const BookPanelLocationTags = ({ locationCode, locationNames, bookLocationCodes }: Props) => {
+  const tags = locationTags(locationCode, locationNames, bookLocationCodes);
   if (tags.length === 0) return null;
 
   return (
