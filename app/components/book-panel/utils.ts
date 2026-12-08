@@ -1,7 +1,10 @@
+import { isNarrowView } from '@/app/components/narrow';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 
 const DETAILS_MARGIN = 12;
 const TOP_GAP = 24;
+/** Expanded desktop panel: flush to viewport top (content uses panel padding). */
+const DESKTOP_EXPANDED_TOP_INSET = 0;
 
 type Step = { after: number | 'frame'; run: () => void };
 
@@ -52,12 +55,33 @@ export const fitExpandedDetails = (panel: HTMLElement, details: HTMLElement) => 
   return Math.max(0, panelRect.bottom - TOP_GAP - chrome);
 };
 
+export const desktopExpandedPanelHeight = (panel: HTMLElement | null) => {
+  if (!panel) return window.innerHeight;
+
+  const bottom = panel.getBoundingClientRect().bottom;
+  return Math.max(panel.offsetHeight, Math.round(bottom - DESKTOP_EXPANDED_TOP_INSET));
+};
+
 export const measureExpand = (
   panel: HTMLElement | null,
   details: HTMLElement | null,
   preview: HTMLElement | null,
 ) => {
   const fullHeight = details?.scrollHeight ?? 120;
+
+  if (!isNarrowView()) {
+    if (!panel || !details) return { shift: 0, detailsHeight: fullHeight };
+
+    const panelTop = panel.getBoundingClientRect().top;
+    const detailsTop = details.getBoundingClientRect().top;
+    const expandedBottom = panelTop + desktopExpandedPanelHeight(panel);
+    const detailsHeight = Math.max(
+      0,
+      Math.round(expandedBottom - TOP_GAP - (detailsTop - panelTop)),
+    );
+    return { shift: 0, detailsHeight };
+  }
+
   const previewHeight = preview?.offsetHeight || 72;
   const previewMargin = preview ? parseFloat(getComputedStyle(preview).marginTop) || 0 : 12;
   const headroom = Math.max(0, (panel?.getBoundingClientRect().top ?? Infinity) - TOP_GAP);

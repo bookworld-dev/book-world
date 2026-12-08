@@ -14,22 +14,32 @@
   }
 
   .map-stage {
+    --map-bottom-control-bottom: 1.25rem;
+    --map-bottom-control-height: 34px;
     position: fixed;
     top: var(--viewport-top);
     left: 0;
     width: 100%;
     height: var(--viewport-height);
   }
+
+  .map-frost-overlay.is-active {
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 .map-hover-label {
   position: absolute;
-  background: white;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 13px;
   pointer-events: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  z-index: 9;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.map-stage.is-overlay-open .map-hover-label {
+  opacity: 0;
 }
 
 .map-frost-overlay {
