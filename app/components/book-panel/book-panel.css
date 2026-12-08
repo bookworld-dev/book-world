@@ -199,10 +199,9 @@
   --book-text-room: 300px;
   --book-cover-ratio: 1.5;
   --book-cover-width: min(
-    calc(100vw - 1vw - 1.25rem),
-    52.5vw,
-    42.5rem,
-    calc(((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio)) * 1.25)
+    42vw,
+    34rem,
+    calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
   );
   --book-expand-shift: 0px;
   position: absolute;
@@ -220,6 +219,7 @@
   transform: translateY(calc(-1 * var(--book-expand-shift)));
   transition:
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.4s ease;
 }
 
