@@ -7,13 +7,12 @@ import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   locationCode: string;
-  locationNames: Record<string, string>;
   leaving: boolean;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 };
 
-const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange }: Props) => {
+const BookPanel = ({ locationCode, leaving, expanded, onExpandedChange }: Props) => {
   const narrow = useNarrowView();
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
@@ -45,8 +44,6 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
         <BookPanelBody
           key={bookKey}
           book={book}
-          locationCode={locationCode}
-          locationNames={locationNames}
           canShuffle={canShuffle}
           exiting={exiting}
           expand={expand}
