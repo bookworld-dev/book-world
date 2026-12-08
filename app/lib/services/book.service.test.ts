@@ -13,17 +13,18 @@ vi.mock('../repos/book.repo', () => ({
   getBooksWithoutTags: vi.fn(),
 }));
 vi.mock('./location.service', () => ({
-  getLocationByCode: vi.fn()
+  getLocationByCode: vi.fn(),
+  getLocationsByBookId: vi.fn(),
 }));
 vi.mock('../storage/cover', () => ({
   uploadCover: vi.fn(),
   deleteCover: vi.fn(),
 }));
 import * as bookService from '../services/book.service';
-import { exampleBook, exampleBookAPIReq, exampleBookReq, exampleCountry } from "../../__tests__/fixtures";
+import { exampleBook, exampleBookAPIReq, exampleBookReq, exampleCountry, exampleState } from "../../__tests__/fixtures";
 import { getRandomBookByLocation, countBooksByLocationId, getBooksByLocationId, createBook, getBookById, deleteBookById, createBookLocation, deleteBookLocation, queryBooks, updateBookDescription, getBooksWithoutTags } from "../repos/book.repo";
 import * as BookRepo from "../repos/book.repo";
-import { getLocationByCode } from "./location.service";
+import { getLocationByCode, getLocationsByBookId } from "./location.service";
 import * as LocationService from "./location.service";
 import { uploadCover, deleteCover } from "../storage/cover";
 import * as CoverStorage from "../storage/cover";
@@ -73,6 +74,11 @@ const mockedLocationServiceGetLocationByCode =
     typeof LocationService.getLocationByCode
   >;
 
+const mockedLocationServiceGetLocationsByBookId =
+  getLocationsByBookId as MockedFunction<
+    typeof LocationService.getLocationsByBookId
+  >;
+
 const mockedRepoQueryBooks =
   queryBooks as MockedFunction<
     typeof BookRepo.queryBooks
@@ -103,21 +109,26 @@ describe('getRandomBookByLocation', async () => {
     mockedLocationServiceGetLocationByCode.mockResolvedValue(exampleCountry);
     mockedRepoGetRandomBook.mockResolvedValue(exampleBook);
     mockedRepoCountBooksByLocationId.mockResolvedValue(2);
+    mockedLocationServiceGetLocationsByBookId.mockResolvedValue([exampleCountry, exampleState]);
     expect(await bookService.getRandomBookByLocationCode(exampleCountry.code)).toEqual({
       ...exampleBook,
       canShuffle: true,
+      locationCodes: [exampleCountry.code, exampleState.code],
     });
     expect(mockedLocationServiceGetLocationByCode).toHaveBeenCalledWith(exampleCountry.code);
     expect(mockedRepoCountBooksByLocationId).toHaveBeenCalledWith(exampleCountry.id);
+    expect(mockedLocationServiceGetLocationsByBookId).toHaveBeenCalledWith(exampleBook.id);
   });
 
   it('sets canShuffle false when location has a single book', async () => {
     mockedLocationServiceGetLocationByCode.mockResolvedValue(exampleCountry);
     mockedRepoGetRandomBook.mockResolvedValue(exampleBook);
     mockedRepoCountBooksByLocationId.mockResolvedValue(1);
+    mockedLocationServiceGetLocationsByBookId.mockResolvedValue([exampleCountry]);
     expect(await bookService.getRandomBookByLocationCode(exampleCountry.code)).toEqual({
       ...exampleBook,
       canShuffle: false,
+      locationCodes: [exampleCountry.code],
     });
   });
 });
