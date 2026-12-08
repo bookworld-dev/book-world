@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { cx } from '@/app/lib/utils/cx';
 import ReactMap from 'react-map-gl/mapbox';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
@@ -57,10 +56,9 @@ const WorldMap = ({ activeLocations }: Props) => {
     noteActivity();
     if (code) rememberZoom();
     setSearchOpen(false);
-    setReadingMore(false);
-    clearHover();
+    setReadingMore(code !== null && isNarrowView());
     setSelectedCode(code);
-  }, [noteActivity, rememberZoom, clearHover]);
+  }, [noteActivity, rememberZoom]);
 
   const { searchHover, onSearchHover, onSearchSelect } = useCountrySearch(
     mapRef,
@@ -68,10 +66,9 @@ const WorldMap = ({ activeLocations }: Props) => {
     selectedCode,
     { noteActivity, stopSpin, haltSpin, select, focus },
   );
-  const mapOverlayOpen = readingMore || (narrow && (searchOpen || selectedCode !== null));
-  const hoverCode = readingMore ? null : searchHover ?? hover?.code ?? null;
-  const layers = useLocationLayers(locations, selectedCode, hoverCode);
+  const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
+  const frosted = readingMore || (searchOpen && narrow);
 
   const onExpandedChange = useCallback((expanded: boolean) => {
     noteActivity();
@@ -100,7 +97,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   }, []);
 
   return (
-    <div className={cx('map-stage', mapOverlayOpen && 'is-overlay-open')}>
+    <div className="map-stage">
       <div className={`map-stage-canvas${mapReady ? ' is-ready' : ''}`}>
         <ReactMap
           ref={mapRef}
@@ -129,10 +126,10 @@ const WorldMap = ({ activeLocations }: Props) => {
         </ReactMap>
       </div>
 
-      {hover?.name && !mapOverlayOpen && <MapHoverLabel hover={hover} />}
+      {hover?.name && !selectedCode && <MapHoverLabel hover={hover} />}
 
       <div
-        className={`map-frost-overlay${mapOverlayOpen ? ' is-active' : ''}`}
+        className={`map-frost-overlay${frosted ? ' is-active' : ''}`}
         onClick={() => {
           if (searchOpen && isNarrowView()) return setSearchOpen(false);
           if (isNarrowView()) select(null);
