@@ -10,20 +10,17 @@ const OPENED: ExpandVisual = {
   shift: 0,
   instant: false,
 };
-const LAYOUT_MS = 550;
-
-const mounting = (): ExpandVisual => ({
-  ...IDLE_EXPAND,
-  detailsMounted: true,
-  detailsVisible: false,
-  readMoreFaded: true,
-  instant: true,
-});
-
-const closingDetails = (): ExpandVisual => ({
+const mounting = (shift: number): ExpandVisual => ({
   ...OPENED,
   detailsVisible: false,
-  instant: false,
+  shift: -shift,
+  instant: true,
+});
+const lowering = (shift: number): ExpandVisual => ({
+  ...IDLE_EXPAND,
+  readMoreFaded: true,
+  shift,
+  instant: true,
 });
 
 type BookExpandOptions = {
@@ -56,22 +53,20 @@ export const useBookExpand = (
       run: () => {
         const details = detailsInnerRef.current;
         if (details) details.scrollTop = 0;
-        const { detailsHeight } = measureExpand(panelRef.current, details, previewRef.current);
-        openShift.current = 0;
+        const { shift, detailsHeight } = measureExpand(panelRef.current, details, previewRef.current);
+        openShift.current = shift;
         setDetailsMaxHeight(detailsHeight);
-        setExpand(mounting());
+        setExpand(mounting(shift));
       },
     },
-    { after: LAYOUT_MS, run: () => setExpand(OPENED) },
+    { after: 'frame', run: () => setExpand(OPENED) },
   ]);
 
   const close = () => runSequence([
     ...(expand.detailsMounted
-      ? [
-          { after: 'frame' as const, run: () => setExpand(closingDetails()) },
-          { after: LAYOUT_MS, run: () => setExpand(IDLE_EXPAND) },
-        ]
-      : [{ after: 'frame' as const, run: () => setExpand(IDLE_EXPAND) }]),
+      ? [{ after: 'frame' as const, run: () => setExpand(lowering(openShift.current)) }]
+      : []),
+    { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
   ]);
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));

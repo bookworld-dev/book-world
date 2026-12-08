@@ -48,7 +48,7 @@ const BookPanelBody = ({
   return (
     <div className={cx('book-panel-body', entering && 'is-entering')}>
       <div className="book-panel-shift">
-        <div className="book-panel-hero">
+      <div className="book-panel-hero">
         <div className="book-panel-hero-main book-fade book-fade-title">
           <div className="book-panel-meta">
             <div className="book-panel-meta-text">
@@ -93,7 +93,6 @@ const BookPanelBody = ({
           role={isNarrowView() && expanded ? 'button' : undefined}
           aria-label={isNarrowView() && expanded ? 'Show large cover' : undefined}
         />
-        </div>
       </div>
       {book.description && (
         <div className="book-panel-description-slot book-fade book-fade-desc">
@@ -110,6 +109,7 @@ const BookPanelBody = ({
           />
         </div>
       )}
+      </div>
       {showDockedReadMore && (
         <button
           type="button"
