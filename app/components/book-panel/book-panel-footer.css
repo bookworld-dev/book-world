@@ -4,12 +4,16 @@
 
 @media (max-width: 640px) {
   .book-panel-footer {
+    position: fixed;
+    right: max(0.45rem, env(safe-area-inset-right, 0px));
+    bottom: 1.25rem;
+    z-index: 11;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
-    margin-top: auto;
-    padding-top: 10px;
+    margin: 0;
+    padding: 0;
     pointer-events: auto;
   }
 
