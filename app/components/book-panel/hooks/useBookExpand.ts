@@ -35,10 +35,10 @@ const EXPANDING_LAYOUT: ExpandVisual = {
 const COLLAPSING: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: false,
-  readMoreFaded: false,
-  readMoreCollapsed: false,
+  readMoreFaded: true,
+  readMoreCollapsed: true,
   collapsing: true,
-  keepExpandedChrome: true,
+  keepExpandedChrome: false,
   shift: 0,
   instant: false,
 };
@@ -132,16 +132,13 @@ export const useBookExpand = (
           after: 'frame',
           run: () => {
             const panel = panelRef.current;
+            const target = collapsedPanelHeightRef.current;
             if (panel) setPanelLayoutHeight(panel.offsetHeight);
             setDetailsMaxHeight(null);
             setExpand(COLLAPSING);
-          },
-        },
-        {
-          after: 'frame',
-          run: () => {
-            const target = collapsedPanelHeightRef.current;
-            if (target !== null) setPanelLayoutHeight(target);
+            if (target !== null) {
+              requestAnimationFrame(() => setPanelLayoutHeight(target));
+            }
           },
         },
         { after: DESKTOP_EXPAND_DURATION_MS, run: () => setExpand(IDLE_EXPAND) },

@@ -381,6 +381,26 @@
     margin-top: 0;
   }
 
+  .book-panel.is-collapsing .book-panel-details.is-open {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  .book-panel.is-collapsing .book-panel-details.is-open .book-panel-details-inner {
+    max-height: 0 !important;
+    opacity: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    transition: opacity 0.28s ease;
+  }
+
+  .book-panel.is-collapsing .book-panel-details.is-open .book-description {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
   .book-panel.is-expanded .book-panel-details.is-open {
     flex: 1;
     min-height: 0;
