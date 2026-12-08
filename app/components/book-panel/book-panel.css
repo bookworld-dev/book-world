@@ -226,14 +226,6 @@
   transition: none;
 }
 
-/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
-@media (min-width: 641px) {
-  .book-panel.is-expanded .book-panel-cover {
-    width: 82%;
-    align-self: flex-start;
-  }
-}
-
 .book-panel-hero {
   display: flex;
   flex-direction: column-reverse;
@@ -309,7 +301,6 @@
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
-  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-panel.is-leaving {
