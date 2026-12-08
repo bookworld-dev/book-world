@@ -25,7 +25,8 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
     { leaving },
   );
   const exiting = status === 'exiting';
-  const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
+  const isExpanded =
+    !expand.collapsing && (expanded || expand.shift > 0 || expand.detailsMounted);
 
   return (
     <div
@@ -34,6 +35,7 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
         'book-panel',
         isExpanded && 'is-expanded',
         expand.detailsVisible && 'is-expand-details-visible',
+        expand.collapsing && 'is-collapsing',
         exiting && 'is-exiting',
         leaving && 'is-leaving',
         expand.instant && 'is-shift-instant',

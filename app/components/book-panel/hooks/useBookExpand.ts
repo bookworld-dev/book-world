@@ -9,6 +9,7 @@ const OPENED: ExpandVisual = {
   detailsVisible: true,
   readMoreFaded: true,
   readMoreCollapsed: true,
+  collapsing: false,
   shift: 0,
   instant: false,
 };
@@ -24,14 +25,20 @@ const EXPANDING_LAYOUT: ExpandVisual = {
   detailsVisible: false,
   readMoreFaded: true,
   readMoreCollapsed: true,
+  collapsing: false,
   shift: 0,
   instant: false,
 };
-const collapsingShift = (shift: number): ExpandVisual => ({
-  ...EXPANDING_LAYOUT,
-  shift,
-  instant: shift === 0,
-});
+
+const COLLAPSING: ExpandVisual = {
+  detailsMounted: true,
+  detailsVisible: false,
+  readMoreFaded: false,
+  readMoreCollapsed: false,
+  collapsing: true,
+  shift: 0,
+  instant: false,
+};
 
 type BookExpandOptions = {
   startExpanded?: boolean;
@@ -110,53 +117,22 @@ export const useBookExpand = (
   };
 
   const close = () => {
-    if (!isNarrowView()) {
-      if (!expand.detailsMounted) {
-        setPanelLayoutHeight(null);
-        setExpand(IDLE_EXPAND);
-        return () => {};
-      }
-
-      return runSequence([
-        { after: 'frame', run: () => setExpand(EXPANDING_LAYOUT) },
-        {
-          after: DESKTOP_EXPAND_DETAILS_DELAY_MS,
-          run: () => {
-            const stored = collapsedPanelHeightRef.current;
-            if (stored !== null) {
-              setPanelLayoutHeight(stored);
-              return;
-            }
-            const panel = panelRef.current;
-            if (panel) setPanelLayoutHeight(panel.offsetHeight);
-          },
-        },
-        {
-          after: DESKTOP_EXPAND_DURATION_MS,
-          run: () => {
-            setPanelLayoutHeight(null);
-            setDetailsMaxHeight(null);
-            setExpand(IDLE_EXPAND);
-          },
-        },
-      ]);
-    }
-
     if (!expand.detailsMounted) {
+      setPanelLayoutHeight(null);
       setExpand(IDLE_EXPAND);
       return () => {};
     }
 
     return runSequence([
-      { after: 'frame', run: () => setExpand(EXPANDING_LAYOUT) },
       {
-        after: DESKTOP_EXPAND_DETAILS_DELAY_MS,
-        run: () => setExpand(collapsingShift(openShift.current)),
+        after: 'frame',
+        run: () => {
+          setPanelLayoutHeight(null);
+          setDetailsMaxHeight(null);
+          setExpand(COLLAPSING);
+        },
       },
-      {
-        after: DESKTOP_EXPAND_DURATION_MS,
-        run: () => setExpand(IDLE_EXPAND),
-      },
+      { after: DESKTOP_EXPAND_DURATION_MS, run: () => setExpand(IDLE_EXPAND) },
     ]);
   };
 
