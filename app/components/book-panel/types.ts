@@ -4,6 +4,7 @@ export type ExpandVisual = {
   readMoreFaded: boolean;
   readMoreCollapsed: boolean;
   collapsing: boolean;
+  keepExpandedChrome: boolean;
   shift: number;
   instant: boolean;
 };
@@ -14,6 +15,7 @@ export const IDLE_EXPAND: ExpandVisual = {
   readMoreFaded: false,
   readMoreCollapsed: false,
   collapsing: false,
+  keepExpandedChrome: false,
   shift: 0,
   instant: false,
 };
