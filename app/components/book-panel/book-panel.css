@@ -55,7 +55,7 @@
 
 .book-panel-details.is-visible .book-description {
   opacity: 1;
-  transition: opacity 0.5s ease calc(var(--para-index) * 0.1s);
+  transition: opacity 0.55s ease calc(0.12s + var(--para-index) * 0.1s);
 }
 
 .book-panel-details.is-visible .book-description-para:first-child {
@@ -68,6 +68,9 @@
   padding-right: 13px;
   width: 100%;
   overflow: hidden;
+  transition:
+    margin-top 0.45s var(--book-expand-ease, ease),
+    opacity 0.35s ease;
 }
 
 .book-desc-preview .book-read-more {
@@ -195,7 +198,10 @@
 }
 
 .book-panel {
+  --book-expand-duration: 0.78s;
+  --book-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --book-panel-max-height: min(92vh, 960px);
+  --book-panel-expanded-width: min(50vw, 40rem);
   --book-text-room: 300px;
   --book-cover-ratio: 1.5;
   --book-cover-width: min(
@@ -232,9 +238,11 @@
     height: var(--book-panel-layout-height, auto);
     max-height: var(--book-panel-max-height);
     transition:
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.4s ease;
+      transform var(--book-expand-duration) var(--book-expand-ease),
+      width var(--book-expand-duration) var(--book-expand-ease),
+      height var(--book-expand-duration) var(--book-expand-ease),
+      padding-top var(--book-expand-duration) var(--book-expand-ease),
+      opacity 0.45s ease;
   }
 
   .book-panel.is-shift-instant {
@@ -245,6 +253,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
+    width: var(--book-panel-expanded-width);
     max-height: none;
     padding-top: 14px;
     overflow: hidden;
@@ -276,7 +285,7 @@
     align-content: flex-start;
     flex-shrink: 0;
     gap: 16px;
-    transition: gap 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: gap var(--book-expand-duration) var(--book-expand-ease);
   }
 
   .book-panel-hero-main {
@@ -284,6 +293,9 @@
     flex: 1 1 100%;
     width: 100%;
     min-width: 0;
+    transition:
+      max-width var(--book-expand-duration) var(--book-expand-ease),
+      opacity 0.5s ease 0.32s;
   }
 
   .book-panel.is-expanded .book-panel-hero-main {
@@ -291,7 +303,6 @@
     width: auto;
     max-width: calc(100% - 7.25rem - 14px);
     opacity: 0;
-    transition: opacity 0.4s ease 0.16s;
   }
 
   .book-panel.is-expanded.is-expand-details-visible .book-panel-hero-main {
@@ -306,7 +317,7 @@
     order: 0;
     flex: 0 0 auto;
     transform-origin: top left;
-    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width var(--book-expand-duration) var(--book-expand-ease);
   }
 
   .book-panel.is-expanded .book-panel-hero {
@@ -326,6 +337,11 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+    transition: margin-top var(--book-expand-duration) var(--book-expand-ease);
+  }
+
+  .book-panel.is-expanded .book-panel-description-slot {
+    margin-top: 14px;
   }
 
   .book-panel.is-expanded .book-panel-details.is-open {

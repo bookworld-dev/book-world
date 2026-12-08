@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { isNarrowView } from '@/app/components/narrow';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
+import { DESKTOP_EXPAND_DETAILS_DELAY_MS } from '../constants';
 import { desktopExpandedPanelHeight, fitExpandedDetails, measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
@@ -15,8 +16,17 @@ const mounting = (shift: number): ExpandVisual => ({
   ...OPENED,
   detailsVisible: false,
   shift: -shift,
-  instant: true,
+  instant: shift !== 0,
 });
+
+const EXPANDING_LAYOUT: ExpandVisual = {
+  detailsMounted: true,
+  detailsVisible: false,
+  readMoreFaded: true,
+  readMoreCollapsed: true,
+  shift: 0,
+  instant: false,
+};
 const lowering = (shift: number): ExpandVisual => ({
   ...IDLE_EXPAND,
   readMoreFaded: true,
@@ -50,32 +60,50 @@ export const useBookExpand = (
     setPanelLayoutHeight(null);
   }
 
-  const open = () => runSequence([
-    {
-      after: 'frame',
-      run: () => {
-        const panel = panelRef.current;
-        const details = detailsInnerRef.current;
-        if (details) details.scrollTop = 0;
-        if (panel && !isNarrowView()) {
-          setPanelLayoutHeight(panel.offsetHeight);
-        }
-        const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
-        openShift.current = shift;
-        setDetailsMaxHeight(detailsHeight);
-        setExpand(mounting(shift));
+  const open = () => {
+    if (!isNarrowView()) {
+      return runSequence([
+        {
+          after: 'frame',
+          run: () => {
+            const panel = panelRef.current;
+            const details = detailsInnerRef.current;
+            if (details) details.scrollTop = 0;
+            if (panel) setPanelLayoutHeight(panel.offsetHeight);
+            const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
+            openShift.current = shift;
+            setDetailsMaxHeight(detailsHeight);
+            setExpand(EXPANDING_LAYOUT);
+          },
+        },
+        {
+          after: 'frame',
+          run: () => {
+            if (panelRef.current) {
+              setPanelLayoutHeight(desktopExpandedPanelHeight(panelRef.current));
+            }
+          },
+        },
+        { after: DESKTOP_EXPAND_DETAILS_DELAY_MS, run: () => setExpand(OPENED) },
+      ]);
+    }
+
+    return runSequence([
+      {
+        after: 'frame',
+        run: () => {
+          const panel = panelRef.current;
+          const details = detailsInnerRef.current;
+          if (details) details.scrollTop = 0;
+          const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
+          openShift.current = shift;
+          setDetailsMaxHeight(detailsHeight);
+          setExpand(mounting(shift));
+        },
       },
-    },
-    {
-      after: 'frame',
-      run: () => {
-        if (panelRef.current && !isNarrowView()) {
-          setPanelLayoutHeight(desktopExpandedPanelHeight(panelRef.current));
-        }
-        setExpand(OPENED);
-      },
-    },
-  ]);
+      { after: 'frame', run: () => setExpand(OPENED) },
+    ]);
+  };
 
   const close = () => runSequence([
     ...(expand.detailsMounted
