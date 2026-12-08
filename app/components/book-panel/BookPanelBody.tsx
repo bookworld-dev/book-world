@@ -6,7 +6,7 @@ import BookPanelDescription from './BookPanelDescription';
 import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
-import { isNarrowView } from '@/app/components/narrow';
+import { isNarrowView, useNarrowView } from '@/app/components/narrow';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
@@ -39,12 +39,15 @@ const BookPanelBody = ({
   onReadMore,
   onCollapse,
 }: Props) => {
+  const narrow = useNarrowView();
   const entering = useEnterAnimation();
   const { truncated, previewTextRef } = useDescriptionTruncation();
   const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
+  const showDockedReadMore = narrow && truncated && !expand.readMoreFaded;
 
   return (
     <div className={cx('book-panel-body', entering && 'is-entering')}>
+      <div className="book-panel-shift">
       <div className="book-panel-hero">
         <div className="book-panel-hero-main book-fade book-fade-title">
           <div className="book-panel-meta">
@@ -98,8 +101,20 @@ const BookPanelBody = ({
             previewRef={previewRef}
             detailsInnerRef={detailsInnerRef}
             onReadMore={onReadMore}
+            dockReadMore={narrow}
           />
         </div>
+      )}
+      </div>
+      {showDockedReadMore && (
+        <button
+          type="button"
+          className="book-read-more book-read-more--mobile-dock"
+          onClick={onReadMore}
+          disabled={expandBusy}
+        >
+          Read more
+        </button>
       )}
     </div>
   );

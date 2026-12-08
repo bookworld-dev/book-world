@@ -14,6 +14,7 @@ type Props = {
   previewRef: RefObject<HTMLDivElement | null>;
   detailsInnerRef: RefObject<HTMLDivElement | null>;
   onReadMore: () => void;
+  dockReadMore?: boolean;
 };
 
 const BookPanelDescription = ({
@@ -25,6 +26,7 @@ const BookPanelDescription = ({
   previewRef,
   detailsInnerRef,
   onReadMore,
+  dockReadMore = false,
 }: Props) => (
   <>
     <div
@@ -39,7 +41,7 @@ const BookPanelDescription = ({
       <p ref={previewTextRef} className="book-description is-preview">
         {description}
       </p>
-      {truncated && (
+      {truncated && !dockReadMore && (
         <button
           type="button"
           className="book-read-more"

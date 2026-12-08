@@ -14,6 +14,8 @@
   }
 
   .map-stage {
+    --map-bottom-control-bottom: 1.25rem;
+    --map-bottom-control-height: 34px;
     position: fixed;
     top: var(--viewport-top);
     left: 0;
