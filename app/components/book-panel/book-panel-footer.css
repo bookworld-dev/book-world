@@ -17,8 +17,8 @@
     appearance: none;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border: none;
     background: transparent;
@@ -27,7 +27,7 @@
   }
 
   .book-panel-close-btn svg {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
   }
 }
