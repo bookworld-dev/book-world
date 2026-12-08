@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Country } from '@/app/lib/countries';
+import { isNarrowView } from '@/app/components/narrow';
 import { cx } from '@/app/lib/utils/cx';
 import SearchInput from './SearchInput';
 import SearchResults from './SearchResults';
 import SearchToggle from './SearchToggle';
 import { searchCountries } from './search';
 import './country-search.css';
+
+const KEYBOARD_HEIGHT_DELTA_PX = 80;
 
 type Props = {
   countries: Country[];
@@ -58,6 +61,27 @@ const CountrySearch = ({
     close();
     onSelect(code);
   };
+
+  const closeOnKeyboardDismiss = useEffectEvent(() => {
+    inputRef.current?.blur();
+    close();
+  });
+
+  useEffect(() => {
+    if (!open || !isNarrowView()) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    let minHeight = viewport.height;
+
+    const onResize = () => {
+      minHeight = Math.min(minHeight, viewport.height);
+      if (viewport.height - minHeight >= KEYBOARD_HEIGHT_DELTA_PX) closeOnKeyboardDismiss();
+    };
+
+    viewport.addEventListener('resize', onResize);
+    return () => viewport.removeEventListener('resize', onResize);
+  }, [open]);
 
   return (
     <div
