@@ -68,6 +68,11 @@
   padding-right: 13px;
   width: 100%;
   overflow: hidden;
+  max-height: min(40vh, 16rem);
+  transition:
+    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
 }
 
 .book-desc-preview .book-read-more {
@@ -82,6 +87,7 @@
 .book-desc-preview.is-collapsed {
   max-height: 0;
   margin-top: 0;
+  opacity: 0;
 }
 
 .book-panel-details {
@@ -90,11 +96,26 @@
   margin-top: 0;
   overflow: hidden;
   pointer-events: none;
+  opacity: 0;
+  transition:
+    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
 }
 
 .book-panel-details.is-open {
   max-height: none;
   margin-top: 12px;
+}
+
+.book-panel-details.is-open:not(.is-visible) {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
+.book-panel-details.is-open.is-visible {
+  opacity: 1;
 }
 
 .book-panel-details.is-visible {
@@ -227,6 +248,12 @@
   transition: none;
 }
 
+.book-panel.is-shift-instant .book-panel-hero,
+.book-panel.is-shift-instant .book-panel-hero-main,
+.book-panel.is-shift-instant .book-panel-cover {
+  transition: none;
+}
+
 /* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (min-width: 641px) {
   .book-panel.is-expanded {
@@ -245,10 +272,7 @@
   }
 
   .book-panel.is-expanded .book-panel-shift {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
+    flex: 0 0 auto;
   }
 
   .book-panel-hero {
@@ -468,10 +492,7 @@
   }
 
   .book-panel-shift {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
+    flex: 0 0 auto;
     transform: translateY(calc(-1 * var(--book-expand-shift)));
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }

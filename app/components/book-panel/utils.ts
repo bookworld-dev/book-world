@@ -58,10 +58,5 @@ export const measureExpand = (
   preview: HTMLElement | null,
 ) => {
   const fullHeight = details?.scrollHeight ?? 120;
-  const previewHeight = preview?.offsetHeight || 72;
-  const previewMargin = preview ? parseFloat(getComputedStyle(preview).marginTop) || 0 : 12;
-  const headroom = Math.max(0, (panel?.getBoundingClientRect().top ?? Infinity) - TOP_GAP);
-  const fullShift = Math.max(0, fullHeight + DETAILS_MARGIN - previewHeight - previewMargin);
-  const shift = Math.min(fullShift, headroom);
-  return { shift, detailsHeight: fullHeight - (fullShift - shift) };
+  return { shift: 0, detailsHeight: fullHeight };
 };
