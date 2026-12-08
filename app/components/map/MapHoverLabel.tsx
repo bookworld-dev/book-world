@@ -1,4 +1,3 @@
-import '../location-tag.css';
 import type { HoverInfo } from './types';
 
 type Props = {
@@ -6,7 +5,7 @@ type Props = {
 };
 
 const MapHoverLabel = ({ hover }: Props) => (
-  <div className="location-tag map-hover-label" style={{ left: hover.x + 12, top: hover.y - 8 }}>
+  <div className="map-hover-label" style={{ left: hover.x + 12, top: hover.y - 8 }}>
     {hover.name}
   </div>
 );

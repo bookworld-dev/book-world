@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { cx } from '@/app/lib/utils/cx';
 import ReactMap from 'react-map-gl/mapbox';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
@@ -11,10 +10,8 @@ import { COUNTRIES } from '@/app/lib/countries';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import CountrySearch from './country-search/CountrySearch';
-import { isNarrowView, useNarrowView } from './narrow';
-import { useAppViewport } from './useAppViewport';
 import { configureGlobeBasemap } from './map/basemap';
-import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, MAP_MAX_ZOOM, STATE_LAYER_ID } from './map/constants';
+import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
 import { useCountrySearch } from './map/hooks/useCountrySearch';
@@ -44,9 +41,6 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [mapReady, setMapReady] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [readingMore, setReadingMore] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const narrow = useNarrowView();
-  useAppViewport(() => mapRef.current?.getMap()?.resize());
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
@@ -56,11 +50,9 @@ const WorldMap = ({ activeLocations }: Props) => {
   const select = useCallback((code: string | null) => {
     noteActivity();
     if (code) rememberZoom();
-    setSearchOpen(false);
     setReadingMore(false);
-    clearHover();
     setSelectedCode(code);
-  }, [noteActivity, rememberZoom, clearHover]);
+  }, [noteActivity, rememberZoom]);
 
   const { searchHover, onSearchHover, onSearchSelect } = useCountrySearch(
     mapRef,
@@ -68,9 +60,7 @@ const WorldMap = ({ activeLocations }: Props) => {
     selectedCode,
     { noteActivity, stopSpin, haltSpin, select, focus },
   );
-  const mapOverlayOpen = readingMore || (narrow && (searchOpen || selectedCode !== null));
-  const hoverCode = readingMore ? null : searchHover ?? hover?.code ?? null;
-  const layers = useLocationLayers(locations, selectedCode, hoverCode);
+  const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
 
   const onExpandedChange = useCallback((expanded: boolean) => {
@@ -100,7 +90,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   }, []);
 
   return (
-    <div className={cx('map-stage', mapOverlayOpen && 'is-overlay-open')}>
+    <div className="map-stage">
       <div className={`map-stage-canvas${mapReady ? ' is-ready' : ''}`}>
         <ReactMap
           ref={mapRef}
@@ -119,7 +109,7 @@ const WorldMap = ({ activeLocations }: Props) => {
           cursor="crosshair"
           onLoad={onLoad}
           minZoom={0.5}
-          maxZoom={MAP_MAX_ZOOM}
+          maxZoom={7}
           maxPitch={0}
           dragRotate={false}
           touchPitch={false}
@@ -129,20 +119,15 @@ const WorldMap = ({ activeLocations }: Props) => {
         </ReactMap>
       </div>
 
-      {hover?.name && !mapOverlayOpen && <MapHoverLabel hover={hover} />}
+      {hover?.name && !selectedCode && <MapHoverLabel hover={hover} />}
 
       <div
-        className={`map-frost-overlay${mapOverlayOpen ? ' is-active' : ''}`}
-        onClick={() => {
-          if (searchOpen && isNarrowView()) return setSearchOpen(false);
-          if (isNarrowView()) select(null);
-          else setReadingMore(false);
-        }}
+        className={`map-frost-overlay${readingMore ? ' is-active' : ''}`}
+        onClick={() => setReadingMore(false)}
       />
 
       <BookDetails
         locationCode={selectedCode}
-        locationNames={locations.names}
         expanded={readingMore}
         onExpandedChange={onExpandedChange}
       />
@@ -152,8 +137,6 @@ const WorldMap = ({ activeLocations }: Props) => {
         activeCode={searchHover ?? selectedCountry}
         ready={introDone}
         hidden={selectedCode !== null}
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
         onHover={onSearchHover}
         onSelect={onSearchSelect}
       />
