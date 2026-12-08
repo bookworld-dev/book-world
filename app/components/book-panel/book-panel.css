@@ -335,14 +335,20 @@
   }
 
   .book-panel {
-    --book-panel-max-height: calc(var(--viewport-height) - 16px);
-    top: max(8px, env(safe-area-inset-top, 0px));
-    right: 12px;
-    bottom: max(8px, env(safe-area-inset-bottom, 0px));
-    left: 12px;
-    width: auto;
-    max-height: var(--book-panel-max-height);
-    padding: 14px 14px 12px;
+    --book-panel-max-height: var(--viewport-height);
+    top: var(--viewport-top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: var(--viewport-height);
+    max-height: var(--viewport-height);
+    box-sizing: border-box;
+    padding:
+      max(14px, env(safe-area-inset-top, 0px))
+      max(14px, env(safe-area-inset-right, 0px))
+      max(14px, env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
     transform: none;
     display: flex;
     flex-direction: column;
