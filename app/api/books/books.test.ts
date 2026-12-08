@@ -20,10 +20,9 @@ describe('GET /api/books/random', async () => {
     await insertBookLocation(book, country);
     await insertBookLocation(book, state);
     const countryRes = await GET(new NextRequest(`http://localhost/api/books/random?location=${country.code}`));
-    const locationCodes = [country.code, state.code].sort((a, b) => a.localeCompare(b));
-    expect(await countryRes.json()).toEqual({ ...book, canShuffle: false, locationCodes });
+    expect(await countryRes.json()).toEqual({ ...book, canShuffle: false });
     const stateRes = await GET(new NextRequest(`http://localhost/api/books/random?location=${state.code}`));
-    expect(await stateRes.json()).toEqual({ ...book, canShuffle: false, locationCodes });
+    expect(await stateRes.json()).toEqual({ ...book, canShuffle: false });
   });
 });
 

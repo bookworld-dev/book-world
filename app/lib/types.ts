@@ -15,7 +15,7 @@ export type BookAPIRequest = {
 
 export type Book = BookRequest & UUIDPrimaryKey
 
-export type RandomBook = Book & { canShuffle: boolean; locationCodes: string[] };
+export type RandomBook = Book & { canShuffle: boolean };
 
 export type LocationLevel = 'country' | 'state' | 'region';
 

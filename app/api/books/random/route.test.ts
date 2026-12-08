@@ -15,7 +15,7 @@ const mockedBookControllerGetRandomBookByLocation =
 
 describe('GET /api/books/random', async () => {
   it('gets a random book', async () => {
-    const payload = { ...exampleBook, canShuffle: true, locationCodes: ['US'] };
+    const payload = { ...exampleBook, canShuffle: true };
     mockedBookControllerGetRandomBookByLocation.mockResolvedValue(payload);
     const res = await bookRoutes.GET(new NextRequest(`http://localhost/api/books/random?country=${exampleCountry.code}`));
     expect(await res.json()).toEqual(payload);

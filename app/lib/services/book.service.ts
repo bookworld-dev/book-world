@@ -8,13 +8,11 @@ export const getRandomBookByLocationCode = async (
   excludeId?: string,
 ): Promise<RandomBook> => {
   const location = await locationService.getLocationByCode(locationCode);
-  const book = await bookRepo.getRandomBookByLocation(location, excludeId);
-  const [total, bookLocations] = await Promise.all([
+  const [book, total] = await Promise.all([
+    bookRepo.getRandomBookByLocation(location, excludeId),
     bookRepo.countBooksByLocationId(location.id),
-    locationService.getLocationsByBookId(book.id),
   ]);
-  const locationCodes = bookLocations.map((entry) => entry.code).sort((a, b) => a.localeCompare(b));
-  return { ...book, canShuffle: total > 1, locationCodes };
+  return { ...book, canShuffle: total > 1 };
 }
 
 export const getBooksByLocationId = async (locationId: string): Promise<Book[]> => {
