@@ -3,7 +3,6 @@ import { generateCoverUrl } from '@/app/lib/utils/cover';
 
 const DETAILS_MARGIN = 12;
 const TOP_GAP = 24;
-/** Expanded desktop panel: flush to viewport top (content uses panel padding). */
 const DESKTOP_EXPANDED_TOP_INSET = 0;
 
 type Step = { after: number | 'frame'; run: () => void };

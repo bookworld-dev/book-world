@@ -299,7 +299,6 @@
   pointer-events: none;
 }
 
-/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
   .book-panel-details.is-open .book-panel-details-inner {
     padding-right: 0;
