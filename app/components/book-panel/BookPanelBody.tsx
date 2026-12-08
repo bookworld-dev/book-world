@@ -11,6 +11,7 @@ import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
+  bookKey: number;
   book: RandomBook;
   locationCode: string;
   locationNames: Record<string, string>;
@@ -27,6 +28,7 @@ type Props = {
 };
 
 const BookPanelBody = ({
+  bookKey,
   book,
   locationCode,
   locationNames,
@@ -42,7 +44,7 @@ const BookPanelBody = ({
   onClose,
 }: Props) => {
   const narrow = useNarrowView();
-  const entering = useEnterAnimation();
+  const entering = useEnterAnimation(bookKey);
   const { truncated, previewTextRef } = useDescriptionTruncation();
   const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
   const showDockedReadMore = narrow && truncated && !expand.readMoreFaded;
@@ -54,8 +56,8 @@ const BookPanelBody = ({
   };
 
   return (
-    <div className={cx('book-panel-body', entering && 'is-entering')}>
-      <div className="book-panel-shift">
+    <div className="book-panel-body">
+      <div className={cx('book-panel-shift', entering && 'is-entering')} key={bookKey}>
       <div className="book-panel-hero">
         <div className="book-panel-hero-main book-fade book-fade-title">
           <div className="book-panel-meta">

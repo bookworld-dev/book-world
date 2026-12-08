@@ -47,7 +47,7 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
       {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}
       {book && (
         <BookPanelBody
-          key={bookKey}
+          bookKey={bookKey}
           book={book}
           locationCode={locationCode}
           locationNames={locationNames}
