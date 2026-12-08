@@ -414,6 +414,7 @@
   .book-panel.is-expanded .book-panel-cover {
     width: 7.25rem;
     align-self: flex-start;
+    cursor: crosshair;
   }
 
   .book-panel-description-slot {

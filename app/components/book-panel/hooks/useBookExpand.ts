@@ -25,12 +25,13 @@ const lowering = (shift: number): ExpandVisual => ({
 
 type BookExpandOptions = {
   startExpanded?: boolean;
+  leaving?: boolean;
 };
 
 export const useBookExpand = (
   expanded: boolean,
   resetKey: number,
-  { startExpanded = false }: BookExpandOptions = {},
+  { startExpanded = false, leaving = false }: BookExpandOptions = {},
 ) => {
   const openNow = startExpanded && expanded;
   const [expand, setExpand] = useState<ExpandVisual>(openNow ? OPENED : IDLE_EXPAND);
@@ -89,9 +90,9 @@ export const useBookExpand = (
   }, [openNow, resetKey]);
 
   useEffect(() => {
-    if (openNow) return;
+    if (openNow || leaving) return;
     return animate(expanded);
-  }, [expanded, resetKey, openNow]);
+  }, [expanded, resetKey, openNow, leaving]);
 
   return { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef };
 };

@@ -6,6 +6,7 @@ import BookPanelDescription from './BookPanelDescription';
 import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
+import { isNarrowView } from '@/app/components/narrow';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
@@ -21,6 +22,7 @@ type Props = {
   detailsInnerRef: RefObject<HTMLDivElement | null>;
   onShuffle: () => void;
   onReadMore: () => void;
+  onCollapse: () => void;
 };
 
 const BookPanelBody = ({
@@ -35,6 +37,7 @@ const BookPanelBody = ({
   detailsInnerRef,
   onShuffle,
   onReadMore,
+  onCollapse,
 }: Props) => {
   const entering = useEnterAnimation();
   const { truncated, previewTextRef } = useDescriptionTruncation();
@@ -69,6 +72,19 @@ const BookPanelBody = ({
           className="book-panel-cover book-fade book-fade-cover"
           src={generateCoverUrl(book.id)}
           alt={book.title}
+          onClick={() => {
+            if (!isNarrowView() || !expanded || exiting) return;
+            onCollapse();
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (!isNarrowView() || !expanded || exiting) return;
+            e.preventDefault();
+            onCollapse();
+          }}
+          tabIndex={isNarrowView() && expanded && !exiting ? 0 : -1}
+          role={isNarrowView() && expanded ? 'button' : undefined}
+          aria-label={isNarrowView() && expanded ? 'Show large cover' : undefined}
         />
       </div>
       {book.description && (
