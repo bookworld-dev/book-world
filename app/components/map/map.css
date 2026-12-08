@@ -1,4 +1,3 @@
-@import '../frost.css';
 @import '../location-tag.css';
 
 .map-stage {
@@ -38,14 +37,18 @@
   pointer-events: none;
   background: rgba(255, 255, 255, 0);
   backdrop-filter: blur(0);
-  transition: background 0.45s ease, backdrop-filter 0.45s ease;
+  -webkit-backdrop-filter: blur(0);
+  transition:
+    background 0.45s ease,
+    backdrop-filter 0.45s ease,
+    -webkit-backdrop-filter 0.45s ease;
 }
 
 .map-frost-overlay.is-active {
   pointer-events: auto;
-  background: var(--frost-overlay-tint);
-  backdrop-filter: blur(var(--frost-blur));
-  -webkit-backdrop-filter: blur(var(--frost-blur));
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .map-stage-canvas {

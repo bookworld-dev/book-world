@@ -13,7 +13,7 @@ const BookPanelLocationTags = ({ locationCode, locationNames }: Props) => {
   if (tags.length === 0) return null;
 
   return (
-    <div className="book-panel-location-tags">
+    <div className={cx('book-panel-location-tags', 'book-fade', 'book-fade-tags')}>
       {tags.map((label, index) => (
         <span key={`${locationCode}-${index}`} className="location-tag">
           {label}
