@@ -108,6 +108,7 @@ export const focusLocation = (
   code: string,
   isCountry: boolean,
   fallback: { lng: number; lat: number },
+  narrow: boolean,
 ): LngLatTuple => {
   map.stop();
   const bounds = FOCUS_BOUNDS_OVERRIDES[code] ?? sourceBounds(map, code, isCountry);
@@ -122,6 +123,11 @@ export const focusLocation = (
   }
 
   const center: LngLatTuple = [fallback.lng, fallback.lat];
+  if (narrow) {
+    map.easeTo({ center, zoom: map.getZoom(), ...FOCUS_EASE });
+    return center;
+  }
+
   map.easeTo({
     center,
     zoom: Math.max(map.getZoom(), isCountry ? COUNTRY_FOCUS_ZOOM : STATE_FOCUS_ZOOM),

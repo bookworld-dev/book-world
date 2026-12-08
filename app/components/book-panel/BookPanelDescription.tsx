@@ -14,6 +14,7 @@ type Props = {
   previewRef: RefObject<HTMLDivElement | null>;
   detailsInnerRef: RefObject<HTMLDivElement | null>;
   onReadMore: () => void;
+  dockReadMore?: boolean;
 };
 
 const BookPanelDescription = ({
@@ -25,23 +26,18 @@ const BookPanelDescription = ({
   previewRef,
   detailsInnerRef,
   onReadMore,
+  dockReadMore = false,
 }: Props) => (
   <>
     <div
       ref={previewRef}
-      className={cx(
-        'book-desc-preview',
-        'book-fade',
-        'book-fade-desc',
-        expand.readMoreFaded && 'is-faded',
-        expand.readMoreCollapsed && 'is-collapsed',
-      )}
+      className={cx('book-desc-preview', expand.readMoreFaded && 'is-preview-hidden')}
       aria-hidden={expand.readMoreFaded}
     >
       <p ref={previewTextRef} className="book-description is-preview">
         {description}
       </p>
-      {truncated && (
+      {truncated && !dockReadMore && (
         <button
           type="button"
           className="book-read-more"
