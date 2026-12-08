@@ -75,7 +75,7 @@
     min-width: 0;
     font-size: 1.5rem;
     line-height: 1.15;
-    text-align: center;
+    text-align: right;
     transform: translateX(-50%);
     opacity: 1;
     pointer-events: auto;
