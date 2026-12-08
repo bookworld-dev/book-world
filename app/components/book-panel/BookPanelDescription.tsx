@@ -31,11 +31,7 @@ const BookPanelDescription = ({
   <>
     <div
       ref={previewRef}
-      className={cx(
-        'book-desc-preview',
-        expand.readMoreFaded && 'is-faded',
-        expand.readMoreCollapsed && 'is-collapsed',
-      )}
+      className={cx('book-desc-preview', expand.readMoreFaded && 'is-preview-hidden')}
       aria-hidden={expand.readMoreFaded}
     >
       <p ref={previewTextRef} className="book-description is-preview">

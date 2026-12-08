@@ -1,19 +1,22 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { isNarrowView } from '@/app/components/narrow';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { DESKTOP_EXPAND_DETAILS_DELAY_MS, DESKTOP_EXPAND_DURATION_MS } from '../constants';
+import {
+  COLLAPSE_DETAILS_EXIT_MS,
+  DESKTOP_EXPAND_DETAILS_DELAY_MS,
+  DESKTOP_EXPAND_DURATION_MS,
+} from '../constants';
 import { desktopExpandedPanelHeight, fitExpandedDetails, measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: true,
   readMoreFaded: true,
-  readMoreCollapsed: true,
   collapsing: false,
-  keepExpandedChrome: true,
   shift: 0,
   instant: false,
 };
+
 const mounting = (shift: number): ExpandVisual => ({
   ...OPENED,
   detailsVisible: false,
@@ -25,9 +28,7 @@ const EXPANDING_LAYOUT: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: false,
   readMoreFaded: true,
-  readMoreCollapsed: true,
   collapsing: false,
-  keepExpandedChrome: true,
   shift: 0,
   instant: false,
 };
@@ -36,9 +37,7 @@ const COLLAPSING: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: false,
   readMoreFaded: false,
-  readMoreCollapsed: false,
   collapsing: true,
-  keepExpandedChrome: false,
   shift: 0,
   instant: false,
 };
@@ -48,20 +47,16 @@ const COLLAPSING_PREVIEW: ExpandVisual = {
   detailsMounted: false,
 };
 
-const COLLAPSE_DETAILS_EXIT_MS = 320;
-
 type BookExpandOptions = {
-  startExpanded?: boolean;
   leaving?: boolean;
 };
 
 export const useBookExpand = (
   expanded: boolean,
   resetKey: number,
-  { startExpanded = false, leaving = false }: BookExpandOptions = {},
+  { leaving = false }: BookExpandOptions = {},
 ) => {
-  const openNow = startExpanded && expanded;
-  const [expand, setExpand] = useState<ExpandVisual>(openNow ? OPENED : IDLE_EXPAND);
+  const [expand, setExpand] = useState<ExpandVisual>(IDLE_EXPAND);
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
   const [panelLayoutHeight, setPanelLayoutHeight] = useState<number | null>(null);
@@ -69,15 +64,29 @@ export const useBookExpand = (
   const panelRef = useRef<HTMLDivElement>(null);
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const openShift = useRef(0);
   const collapsedPanelHeightRef = useRef<number | null>(null);
 
   if (shownKey !== resetKey) {
     setShownKey(resetKey);
-    setExpand(openNow ? OPENED : IDLE_EXPAND);
+    setExpand(IDLE_EXPAND);
     setPanelLayoutHeight(null);
     collapsedPanelHeightRef.current = null;
   }
+
+  const prepareOpenLayout = () => {
+    const panel = panelRef.current;
+    const details = detailsInnerRef.current;
+    if (details) details.scrollTop = 0;
+    const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
+    setDetailsMaxHeight(detailsHeight);
+    return { panel, shift };
+  };
+
+  const collapseTailMs = DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS;
+  const collapseTailSteps = (onIdle: () => void) => [
+    { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
+    { after: collapseTailMs, run: onIdle },
+  ];
 
   const open = () => {
     if (!isNarrowView()) {
@@ -85,16 +94,11 @@ export const useBookExpand = (
         {
           after: 'frame',
           run: () => {
-            const panel = panelRef.current;
-            const details = detailsInnerRef.current;
-            if (details) details.scrollTop = 0;
+            const { panel } = prepareOpenLayout();
             if (panel) {
               collapsedPanelHeightRef.current = panel.offsetHeight;
               setPanelLayoutHeight(panel.offsetHeight);
             }
-            const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
-            openShift.current = shift;
-            setDetailsMaxHeight(detailsHeight);
             setExpand(EXPANDING_LAYOUT);
           },
         },
@@ -114,12 +118,7 @@ export const useBookExpand = (
       {
         after: 'frame',
         run: () => {
-          const panel = panelRef.current;
-          const details = detailsInnerRef.current;
-          if (details) details.scrollTop = 0;
-          const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
-          openShift.current = shift;
-          setDetailsMaxHeight(detailsHeight);
+          const { shift } = prepareOpenLayout();
           setExpand(mounting(shift));
         },
       },
@@ -142,9 +141,17 @@ export const useBookExpand = (
       return () => {};
     }
 
-    if (!isNarrowView()) {
-      const collapseHeightMs = DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS;
+    const finishCollapse = () => {
+      setExpand(IDLE_EXPAND);
+      requestAnimationFrame(() => releasePanelHeight());
+    };
 
+    const startClose = () => {
+      setDetailsMaxHeight(null);
+      setExpand(COLLAPSING);
+    };
+
+    if (!isNarrowView()) {
       return runSequence([
         {
           after: 'frame',
@@ -152,44 +159,26 @@ export const useBookExpand = (
             const panel = panelRef.current;
             const target = collapsedPanelHeightRef.current;
             if (panel) setPanelLayoutHeight(panel.offsetHeight);
-            setDetailsMaxHeight(null);
-            setExpand(COLLAPSING);
+            startClose();
             if (target !== null) {
               requestAnimationFrame(() => setPanelLayoutHeight(target));
             }
           },
         },
-        { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
-        {
-          after: collapseHeightMs,
-          run: () => {
-            setExpand(IDLE_EXPAND);
-            requestAnimationFrame(() => releasePanelHeight());
-          },
-        },
+        ...collapseTailSteps(finishCollapse),
       ]);
     }
 
     return runSequence([
-      {
-        after: 'frame',
-        run: () => {
-          setDetailsMaxHeight(null);
-          setExpand(COLLAPSING);
-        },
-      },
-      { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
-      {
-        after: DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS,
-        run: () => setExpand(IDLE_EXPAND),
-      },
+      { after: 'frame', run: startClose },
+      ...collapseTailSteps(() => setExpand(IDLE_EXPAND)),
     ]);
   };
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));
 
   useLayoutEffect(() => {
-    if (!openNow && (!expanded || isNarrowView())) return;
+    if (!expanded || isNarrowView()) return;
     const panel = panelRef.current;
     const details = detailsInnerRef.current;
     if (!panel || !details) return;
@@ -204,12 +193,12 @@ export const useBookExpand = (
     const observer = new ResizeObserver(fit);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [openNow, expanded, resetKey]);
+  }, [expanded, resetKey]);
 
   useEffect(() => {
-    if (openNow || leaving) return;
+    if (leaving) return;
     return animate(expanded);
-  }, [expanded, resetKey, openNow, leaving]);
+  }, [expanded, resetKey, leaving]);
 
   return {
     expand,

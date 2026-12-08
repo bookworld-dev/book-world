@@ -1,8 +1,0 @@
-.book-panel-location-tags {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 10px;
-}

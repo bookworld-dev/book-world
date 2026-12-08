@@ -1,6 +1,5 @@
 import '../location-tag.css';
 import { cx } from '@/app/lib/utils/cx';
-import './book-panel-location-tags.css';
 import { locationTags } from './locationTags';
 
 type Props = {

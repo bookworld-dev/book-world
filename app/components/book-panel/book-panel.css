@@ -77,14 +77,23 @@
   transition: opacity 0.15s ease;
 }
 
-.book-desc-preview.is-faded .book-read-more {
+.book-desc-preview.is-preview-hidden {
+  max-height: 0;
+  margin-top: 0;
+}
+
+.book-desc-preview.is-preview-hidden .book-read-more {
   opacity: 0;
   pointer-events: none;
 }
 
-.book-desc-preview.is-collapsed {
-  max-height: 0;
-  margin-top: 0;
+.book-panel-location-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 .book-panel-details {

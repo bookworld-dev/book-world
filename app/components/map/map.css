@@ -22,6 +22,12 @@
     width: 100%;
     height: var(--viewport-height);
   }
+
+  .map-frost-overlay.is-active {
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 .map-hover-label {
@@ -50,14 +56,6 @@
   pointer-events: auto;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(10px);
-}
-
-@media (max-width: 640px) {
-  .map-frost-overlay.is-active {
-    background: rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
 }
 
 .map-stage-canvas {

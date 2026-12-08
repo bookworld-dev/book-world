@@ -6,7 +6,7 @@ import BookPanelDescription from './BookPanelDescription';
 import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
-import { isNarrowView, useNarrowView } from '@/app/components/narrow';
+import { useNarrowView } from '@/app/components/narrow';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
@@ -46,6 +46,12 @@ const BookPanelBody = ({
   const { truncated, previewTextRef } = useDescriptionTruncation();
   const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
   const showDockedReadMore = narrow && truncated && !expand.readMoreFaded;
+  const coverCollapseEnabled = narrow && expanded && !exiting;
+
+  const onCoverCollapse = () => {
+    if (!coverCollapseEnabled) return;
+    onCollapse();
+  };
 
   return (
     <div className={cx('book-panel-body', entering && 'is-entering')}>
@@ -81,19 +87,15 @@ const BookPanelBody = ({
           className="book-panel-cover book-fade book-fade-cover"
           src={generateCoverUrl(book.id)}
           alt={book.title}
-          onClick={() => {
-            if (!isNarrowView() || !expanded || exiting) return;
-            onCollapse();
-          }}
+          onClick={onCoverCollapse}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
-            if (!isNarrowView() || !expanded || exiting) return;
             e.preventDefault();
-            onCollapse();
+            onCoverCollapse();
           }}
-          tabIndex={isNarrowView() && expanded && !exiting ? 0 : -1}
-          role={isNarrowView() && expanded ? 'button' : undefined}
-          aria-label={isNarrowView() && expanded ? 'Show large cover' : undefined}
+          tabIndex={coverCollapseEnabled ? 0 : -1}
+          role={coverCollapseEnabled ? 'button' : undefined}
+          aria-label={coverCollapseEnabled ? 'Show large cover' : undefined}
         />
       </div>
       {book.description && (
