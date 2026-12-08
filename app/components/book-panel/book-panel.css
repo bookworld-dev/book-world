@@ -357,6 +357,10 @@
     gap: 14px;
   }
 
+  .book-panel:not(.is-expanded) .book-panel-hero {
+    gap: 0;
+  }
+
   .book-panel.is-expanded .book-panel-cover {
     width: 7.25rem;
   }
@@ -423,6 +427,10 @@
   gap: 10px;
   width: 100%;
   margin-top: 16px;
+}
+
+.book-panel:not(.is-expanded) .book-panel-meta {
+  margin-top: 0;
 }
 
 .book-panel-meta-text {
@@ -614,6 +622,10 @@
 
   .book-panel.is-expanded .book-panel-hero {
     gap: 14px;
+  }
+
+  .book-panel:not(.is-expanded) .book-panel-hero {
+    gap: 0;
   }
 
   .book-panel.is-expanded .book-panel-cover {
