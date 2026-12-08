@@ -68,8 +68,8 @@ const WorldMap = ({ activeLocations }: Props) => {
     selectedCode,
     { noteActivity, stopSpin, haltSpin, select, focus },
   );
-  const overlayOpen = selectedCode !== null || readingMore || (narrow && searchOpen);
-  const hoverCode = selectedCode ? null : searchHover ?? hover?.code ?? null;
+  const suppressHoverTooltips = readingMore || (narrow && searchOpen);
+  const hoverCode = readingMore ? null : searchHover ?? hover?.code ?? null;
   const layers = useLocationLayers(locations, selectedCode, hoverCode);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
   const frosted = readingMore || (narrow && (selectedCode !== null || searchOpen));
@@ -101,7 +101,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   }, []);
 
   return (
-    <div className={cx('map-stage', overlayOpen && 'is-overlay-open')}>
+    <div className={cx('map-stage', suppressHoverTooltips && 'is-overlay-open')}>
       <div className={`map-stage-canvas${mapReady ? ' is-ready' : ''}`}>
         <ReactMap
           ref={mapRef}
