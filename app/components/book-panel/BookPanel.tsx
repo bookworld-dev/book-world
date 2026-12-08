@@ -19,14 +19,19 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
   });
-  const { expand, detailsMaxHeight, panelLayoutHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(
-    expanded,
-    bookKey,
-    { leaving },
-  );
+  const {
+    expand,
+    detailsMaxHeight,
+    panelLayoutHeight,
+    reenterKey,
+    layoutInstant,
+    panelRef,
+    detailsInnerRef,
+    previewRef,
+  } = useBookExpand(expanded, bookKey, { leaving });
   const exiting = status === 'exiting';
   const isExpanded =
-    !expand.collapsing && (expanded || expand.shift > 0 || expand.detailsMounted);
+    expand.overlayFading || expanded || expand.shift > 0 || expand.detailsMounted;
 
   return (
     <div
@@ -35,10 +40,10 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
         'book-panel',
         isExpanded && 'is-expanded',
         expand.detailsVisible && 'is-expand-details-visible',
-        expand.collapsing && 'is-collapsing',
+        expand.overlayFading && 'is-overlay-fading',
         exiting && 'is-exiting',
         leaving && 'is-leaving',
-        expand.instant && 'is-shift-instant',
+        (expand.instant || layoutInstant) && 'is-shift-instant',
       )}
       style={{
         ['--book-expand-shift' as string]: `${expand.shift}px`,
@@ -52,7 +57,7 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
       {status === 'error' && <p className="book-fade book-fade-cover">No books found here.</p>}
       {book && (
         <BookPanelBody
-          key={bookKey}
+          key={`${bookKey}-${reenterKey}`}
           book={book}
           locationCode={locationCode}
           locationNames={locationNames}

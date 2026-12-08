@@ -3,7 +3,7 @@ export type ExpandVisual = {
   detailsVisible: boolean;
   readMoreFaded: boolean;
   readMoreCollapsed: boolean;
-  collapsing: boolean;
+  overlayFading: boolean;
   shift: number;
   instant: boolean;
 };
@@ -13,7 +13,7 @@ export const IDLE_EXPAND: ExpandVisual = {
   detailsVisible: false,
   readMoreFaded: false,
   readMoreCollapsed: false,
-  collapsing: false,
+  overlayFading: false,
   shift: 0,
   instant: false,
 };
