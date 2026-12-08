@@ -24,12 +24,16 @@
 
 .map-hover-label {
   position: absolute;
-  background: white;
   padding: 4px 8px;
-  border-radius: 4px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #000;
   font-size: 13px;
   pointer-events: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  z-index: 9;
 }
 
 .map-frost-overlay {
