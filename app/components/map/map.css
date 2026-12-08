@@ -34,12 +34,14 @@
   z-index: 8;
   pointer-events: none;
   background: rgba(255, 255, 255, 0);
-  transition: background 0.45s ease;
+  backdrop-filter: blur(0);
+  transition: background 0.45s ease, backdrop-filter 0.45s ease;
 }
 
 .map-frost-overlay.is-active {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
 }
 
 .map-stage-canvas {
