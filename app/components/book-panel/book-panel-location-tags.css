@@ -1,0 +1,13 @@
+.book-panel-location-tags {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 641px) {
+  .book-panel-location-tags {
+    display: flex;
+  }
+}

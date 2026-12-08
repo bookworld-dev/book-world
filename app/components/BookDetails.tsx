@@ -6,16 +6,18 @@ import { useExitPresence } from './book-panel/hooks/useExitPresence';
 
 type Props = {
   locationCode: string | null;
+  locationNames: Record<string, string>;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 };
 
-const BookDetails = ({ locationCode, expanded, onExpandedChange }: Props) => {
+const BookDetails = ({ locationCode, locationNames, expanded, onExpandedChange }: Props) => {
   const { shown, leaving } = useExitPresence(locationCode, EXIT_MS);
 
   return shown && (
     <BookPanel
       locationCode={shown}
+      locationNames={locationNames}
       leaving={leaving}
       expanded={expanded}
       onExpandedChange={onExpandedChange}
