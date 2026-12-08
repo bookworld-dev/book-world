@@ -10,7 +10,6 @@
   align-items: flex-end;
   gap: 0.6rem;
   opacity: 1;
-  transform: translateY(0);
   transition:
     opacity 0.35s ease,
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -54,12 +53,15 @@
   .country-search.is-open .country-search-bar .country-search-input {
     position: fixed;
     left: 50%;
+    right: auto;
     bottom: 1.25rem;
     width: min(18rem, calc(100vw - 34px - 2.5rem));
     transform: translateX(-50%);
+    text-align: center;
     opacity: 1;
     pointer-events: auto;
     z-index: 10;
+    transition: opacity 0.28s ease;
   }
 
   .country-search.is-open .country-search-panel {
