@@ -236,6 +236,11 @@
       calc(((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio)) * 1.5)
     );
   }
+
+  .book-panel.is-expanded .book-panel-cover {
+    width: calc(100% / 1.5);
+    align-self: flex-start;
+  }
 }
 
 .book-panel-hero {
@@ -313,6 +318,7 @@
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-panel.is-leaving {
