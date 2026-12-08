@@ -9,6 +9,10 @@ const PUBLIC_API_ROUTES: { path: string; method: string }[] = [
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
+  if (process.env.NODE_ENV === "development" && pathname === "/api/mapbox") {
+    return NextResponse.next();
+  }
+
   const isPublicApi = PUBLIC_API_ROUTES.some(
     (route) => pathname === route.path && req.method === route.method
   );

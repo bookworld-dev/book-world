@@ -7,6 +7,7 @@ import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './map/map.css';
 import { COUNTRIES } from '@/app/lib/countries';
+import { devMapboxRequest } from '@/app/lib/mapbox-dev-proxy';
 import { Location } from '@/app/lib/types';
 import BookDetails from './BookDetails';
 import CountrySearch from './country-search/CountrySearch';
@@ -102,6 +103,7 @@ const WorldMap = ({ activeLocations }: Props) => {
         <ReactMap
           ref={mapRef}
           mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+          transformRequest={devMapboxRequest}
           initialViewState={INITIAL_VIEW}
           style={{ width: '100%', height: '100%', background: 'transparent' }}
           mapStyle="mapbox://styles/mapbox/light-v11"
