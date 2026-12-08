@@ -126,7 +126,7 @@ const WorldMap = ({ activeLocations }: Props) => {
         </ReactMap>
       </div>
 
-      {hover?.name && !selectedCode && <MapHoverLabel hover={hover} />}
+      {hover?.name && <MapHoverLabel hover={hover} />}
 
       <div
         className={`map-frost-overlay${frosted ? ' is-active' : ''}`}
