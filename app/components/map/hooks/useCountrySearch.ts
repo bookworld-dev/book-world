@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
-import { isNarrowView } from '@/app/components/narrow';
 import { countryCenter, hasFocusBounds, previewCountry } from '../geo';
 import type { LngLatTuple } from '../types';
 
@@ -63,7 +62,7 @@ export const useCountrySearch = (
     if (hasFocusBounds(map, code, true)) return focus(code, true, fallback);
 
     map.stop();
-    map.jumpTo(isNarrowView() ? { center } : { center, zoom: Math.max(map.getZoom(), SEED_ZOOM) });
+    map.jumpTo({ center, zoom: Math.max(map.getZoom(), SEED_ZOOM) });
     map.once('idle', () => {
       if (selectedRef.current === code) focus(code, true, fallback);
     });

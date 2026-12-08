@@ -14,7 +14,7 @@ import CountrySearch from './country-search/CountrySearch';
 import { useNarrowView } from './narrow';
 import { useAppViewport } from './useAppViewport';
 import { configureGlobeBasemap } from './map/basemap';
-import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, MAP_MAX_ZOOM, STATE_LAYER_ID } from './map/constants';
+import { COUNTRY_LAYER_ID, INTRO_START_ZOOM, STATE_LAYER_ID } from './map/constants';
 import { isCountryCode } from './map/geo';
 import { useCountryFocus } from './map/hooks/useCountryFocus';
 import { useCountrySearch } from './map/hooks/useCountrySearch';
@@ -44,9 +44,6 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [mapReady, setMapReady] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [readingMore, setReadingMore] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const narrow = useNarrowView();
-  useAppViewport(() => mapRef.current?.getMap()?.resize());
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
@@ -119,7 +116,7 @@ const WorldMap = ({ activeLocations }: Props) => {
           cursor="crosshair"
           onLoad={onLoad}
           minZoom={0.5}
-          maxZoom={MAP_MAX_ZOOM}
+          maxZoom={7}
           maxPitch={0}
           dragRotate={false}
           touchPitch={false}
@@ -153,8 +150,6 @@ const WorldMap = ({ activeLocations }: Props) => {
         activeCode={searchHover ?? selectedCountry}
         ready={introDone}
         hidden={selectedCode !== null}
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
         onHover={onSearchHover}
         onSelect={onSearchSelect}
       />
