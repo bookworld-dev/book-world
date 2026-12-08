@@ -7,24 +7,27 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    padding-top: 10px;
     pointer-events: auto;
   }
 
   .book-panel-close-btn {
     appearance: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: none;
     background: transparent;
-    color: #1a1a1a;
+    color: #4a4a4a;
     cursor: crosshair;
+  }
+
+  .book-panel-close-btn svg {
+    width: 26px;
+    height: 26px;
   }
 }
