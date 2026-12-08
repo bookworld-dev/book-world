@@ -48,6 +48,11 @@
     pointer-events: none;
   }
 
+  .country-search.is-open {
+    --country-search-mobile-type-size: 1.35rem;
+    --country-search-mobile-type-line: 1.35;
+  }
+
   .country-search.is-open .country-search-bar {
     position: fixed;
     left: 0;
@@ -73,8 +78,8 @@
     bottom: 0;
     width: min(18rem, calc(100vw - 34px - 2.5rem));
     min-width: 0;
-    font-size: 1.5rem;
-    line-height: 1.15;
+    font-size: var(--country-search-mobile-type-size);
+    line-height: var(--country-search-mobile-type-line);
     text-align: right;
     transform: translateX(-50%);
     opacity: 1;
@@ -105,8 +110,8 @@
   }
 
   .country-search.is-open .country-search-item {
-    font-size: 1.35rem;
-    line-height: 1.35;
+    font-size: var(--country-search-mobile-type-size);
+    line-height: var(--country-search-mobile-type-line);
     padding: 0.4rem 0;
   }
 
