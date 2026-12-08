@@ -229,6 +229,15 @@
 
 /* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (min-width: 641px) {
+  .book-panel.is-expanded {
+    max-height: var(--book-panel-max-height);
+  }
+
+  .book-panel.is-expanded .book-panel-body {
+    flex: 1;
+    min-height: 0;
+  }
+
   .book-panel.is-expanded .book-panel-shift {
     display: flex;
     flex-direction: column;
