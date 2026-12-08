@@ -402,7 +402,7 @@
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: flex-start;
     align-content: flex-start;
     flex-shrink: 0;
@@ -432,7 +432,7 @@
     width: var(--book-mobile-cover-large);
     max-width: 100%;
     flex: 0 0 auto;
-    transform-origin: top right;
+    transform-origin: top left;
     transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
