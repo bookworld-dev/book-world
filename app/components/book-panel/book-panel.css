@@ -221,9 +221,9 @@
   opacity: 1;
 }
 
-.book-panel.is-collapsing .book-panel-description-slot {
+.book-panel.is-collapsing .book-panel-description-slot.book-fade-desc {
   opacity: 0;
-  animation: book-info-fade-in var(--book-expand-duration) var(--book-expand-ease) 0.14s forwards;
+  animation: book-info-fade-in 0.42s var(--book-expand-ease) 0.08s forwards;
 }
 
 .book-panel.is-collapsing .book-read-more--mobile-bar {
@@ -381,6 +381,7 @@
   }
 
   .book-panel:not(.is-expanded) .book-panel-description-slot {
+    flex: 0 1 auto;
     margin-top: 8px;
   }
 
@@ -390,13 +391,9 @@
     margin-top: 14px;
   }
 
-  .book-panel.is-collapsing .book-panel-description-slot {
-    flex: 0 1 auto;
-  }
-
   .book-panel.is-collapsing .book-panel-hero-main {
     opacity: 0;
-    animation: book-info-fade-in var(--book-expand-duration) var(--book-expand-ease) 0.1s forwards;
+    animation: book-info-fade-in 0.42s var(--book-expand-ease) 0.06s forwards;
   }
 
   .book-panel.is-collapsing .book-panel-details.is-open {
@@ -704,7 +701,7 @@
 
   .book-panel.is-collapsing .book-panel-hero-main {
     opacity: 0;
-    animation: book-info-fade-in var(--book-expand-duration) var(--book-expand-ease) 0.1s forwards;
+    animation: book-info-fade-in 0.42s var(--book-expand-ease) 0.06s forwards;
   }
 
   .book-panel-description-slot {

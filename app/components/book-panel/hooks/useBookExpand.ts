@@ -128,13 +128,11 @@ export const useBookExpand = (
   };
 
   const releasePanelHeight = () => {
-    const panel = panelRef.current;
-    if (panel) setPanelLayoutHeight(panel.offsetHeight);
-    requestAnimationFrame(() => {
-      setLayoutInstant(true);
-      setPanelLayoutHeight(null);
-      requestAnimationFrame(() => setLayoutInstant(false));
-    });
+    if (isNarrowView()) return;
+
+    setLayoutInstant(true);
+    setPanelLayoutHeight(null);
+    requestAnimationFrame(() => setLayoutInstant(false));
   };
 
   const close = () => {
@@ -145,6 +143,8 @@ export const useBookExpand = (
     }
 
     if (!isNarrowView()) {
+      const collapseHeightMs = DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS;
+
       return runSequence([
         {
           after: 'frame',
@@ -159,21 +159,14 @@ export const useBookExpand = (
             }
           },
         },
+        { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
         {
-          after: COLLAPSE_DETAILS_EXIT_MS,
+          after: collapseHeightMs,
           run: () => {
-            setExpand(COLLAPSING_PREVIEW);
-            requestAnimationFrame(() => {
-              const panel = panelRef.current;
-              if (panel) setPanelLayoutHeight(panel.offsetHeight);
-            });
+            setExpand(IDLE_EXPAND);
+            requestAnimationFrame(() => releasePanelHeight());
           },
         },
-        {
-          after: DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS,
-          run: () => setExpand(IDLE_EXPAND),
-        },
-        { after: 'frame', run: () => releasePanelHeight() },
       ]);
     }
 
