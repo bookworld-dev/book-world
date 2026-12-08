@@ -68,7 +68,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   );
   const layers = useLocationLayers(locations, selectedCode, searchHover ?? hover?.code ?? null);
   const selectedCountry = selectedCode && isCountryCode(selectedCode) ? selectedCode : null;
-  const frosted = readingMore || (searchOpen && narrow);
+  const frosted = readingMore || (narrow && (selectedCode !== null || searchOpen));
 
   const onExpandedChange = useCallback((expanded: boolean) => {
     noteActivity();
