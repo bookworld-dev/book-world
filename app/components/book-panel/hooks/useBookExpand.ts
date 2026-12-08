@@ -35,13 +35,20 @@ const EXPANDING_LAYOUT: ExpandVisual = {
 const COLLAPSING: ExpandVisual = {
   detailsMounted: true,
   detailsVisible: false,
-  readMoreFaded: true,
-  readMoreCollapsed: true,
+  readMoreFaded: false,
+  readMoreCollapsed: false,
   collapsing: true,
   keepExpandedChrome: false,
   shift: 0,
   instant: false,
 };
+
+const COLLAPSING_PREVIEW: ExpandVisual = {
+  ...COLLAPSING,
+  detailsMounted: false,
+};
+
+const COLLAPSE_DETAILS_EXIT_MS = 320;
 
 type BookExpandOptions = {
   startExpanded?: boolean;
@@ -141,7 +148,11 @@ export const useBookExpand = (
             }
           },
         },
-        { after: DESKTOP_EXPAND_DURATION_MS, run: () => setExpand(IDLE_EXPAND) },
+        { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
+        {
+          after: DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS,
+          run: () => setExpand(IDLE_EXPAND),
+        },
         { after: 'frame', run: () => setPanelLayoutHeight(null) },
       ]);
     }
@@ -154,7 +165,11 @@ export const useBookExpand = (
           setExpand(COLLAPSING);
         },
       },
-      { after: DESKTOP_EXPAND_DURATION_MS, run: () => setExpand(IDLE_EXPAND) },
+      { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
+      {
+        after: DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS,
+        run: () => setExpand(IDLE_EXPAND),
+      },
     ]);
   };
 
