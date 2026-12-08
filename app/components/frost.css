@@ -1,0 +1,5 @@
+:root {
+  --frost-blur: 16px;
+  --frost-overlay-tint: rgba(255, 255, 255, 0.2);
+  --frost-tag-tint: rgba(255, 255, 255, 0.9);
+}
