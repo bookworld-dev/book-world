@@ -34,10 +34,27 @@
     right: max(0.45rem, env(safe-area-inset-right, 0px));
   }
 
+  .country-search.is-open {
+    left: 50%;
+    right: auto;
+    width: min(18rem, calc(100vw - max(0.45rem, env(safe-area-inset-left, 0px)) - max(0.45rem, env(safe-area-inset-right, 0px)) - 1rem));
+    align-items: stretch;
+    transform: translateX(-50%);
+  }
+
+  .country-search.is-open.country-search.is-hidden {
+    transform: translateX(-50%) translateY(10px);
+  }
+
   .country-search-bar {
     flex-direction: row-reverse;
     align-items: flex-end;
     gap: 0.45rem;
+  }
+
+  .country-search.is-open .country-search-bar {
+    width: 100%;
+    justify-content: center;
   }
 
   .country-search .country-search-bar .country-search-input {
@@ -45,19 +62,21 @@
     min-width: 0;
     font-size: 1.5rem;
     line-height: 1.15;
+    text-align: center;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.28s ease;
   }
 
   .country-search.is-open .country-search-bar .country-search-input {
+    width: 100%;
     opacity: 1;
     pointer-events: auto;
   }
 
   .country-search.is-open .country-search-panel {
-    width: min(16rem, calc(100vw - 34px - 1.8rem));
-    margin-right: calc(34px + 0.45rem);
+    width: 100%;
+    margin-right: 0;
     min-height: 0;
   }
 
