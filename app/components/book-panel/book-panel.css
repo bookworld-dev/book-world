@@ -353,7 +353,7 @@
   }
 
   .book-panel:not(.is-expanded) .book-panel-hero {
-    gap: 0;
+    gap: 8px;
   }
 
   .book-panel.is-expanded .book-panel-cover {
@@ -430,7 +430,7 @@
 }
 
 .book-panel:not(.is-expanded) .book-panel-meta {
-  margin-top: 0;
+  margin-top: 8px;
 }
 
 .book-panel-meta-text {
