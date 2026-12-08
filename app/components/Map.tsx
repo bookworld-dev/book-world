@@ -56,7 +56,7 @@ const WorldMap = ({ activeLocations }: Props) => {
     noteActivity();
     if (code) rememberZoom();
     setSearchOpen(false);
-    setReadingMore(code !== null && isNarrowView());
+    setReadingMore(false);
     setSelectedCode(code);
   }, [noteActivity, rememberZoom]);
 

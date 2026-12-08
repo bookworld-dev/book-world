@@ -336,6 +336,11 @@
 
   .book-panel {
     --book-panel-max-height: var(--viewport-height);
+    --book-mobile-text-room: 220px;
+    --book-mobile-cover-large: min(
+      100%,
+      calc((var(--viewport-height) - var(--book-mobile-text-room)) / var(--book-cover-ratio))
+    );
     top: var(--viewport-top, 0px);
     right: 0;
     bottom: auto;
@@ -361,16 +366,29 @@
   .book-panel-body {
     flex: 1;
     min-height: 0;
+    transform: translateY(calc(-1 * var(--book-expand-shift)));
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .book-panel.is-shift-instant .book-panel-body {
+    transition: none;
   }
 
   .book-panel-hero {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 14px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 16px;
+    transition: gap 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .book-panel-hero-main {
+    flex: none;
+    width: 100%;
+  }
+
+  .book-panel.is-expanded .book-panel-hero-main {
     flex: 1;
+    min-width: 0;
   }
 
   .book-panel-meta {
@@ -378,12 +396,34 @@
   }
 
   .book-panel-cover {
-    width: 7.25rem;
+    width: var(--book-mobile-cover-large);
+    align-self: center;
     flex-shrink: 0;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .book-panel.is-expanded .book-panel-hero {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .book-panel.is-expanded .book-panel-cover {
+    width: 7.25rem;
     align-self: flex-start;
   }
 
   .book-panel-description-slot {
+    margin-top: 12px;
+    flex-shrink: 0;
+  }
+
+  .book-desc-preview {
+    margin-top: 0;
+    padding-right: 0;
+  }
+
+  .book-panel.is-expanded .book-panel-description-slot {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -391,36 +431,25 @@
     margin-top: 12px;
   }
 
-  .book-desc-preview {
-    flex: 1;
-    min-height: 0;
-    margin-top: 0;
-    padding-right: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .book-description.is-preview {
-    -webkit-line-clamp: unset;
-    line-clamp: unset;
-    display: block;
-    overflow: auto;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .book-panel-details {
+  .book-panel.is-expanded .book-desc-preview {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
 
-  .book-panel-details.is-open {
+  .book-panel.is-expanded .book-panel-details {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-panel.is-expanded .book-panel-details.is-open {
     margin-top: 0;
   }
 
-  .book-panel-details.is-open .book-panel-details-inner {
+  .book-panel.is-expanded .book-panel-details.is-open .book-panel-details-inner {
     flex: 1;
     min-height: 0;
   }

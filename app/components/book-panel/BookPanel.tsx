@@ -3,7 +3,7 @@ import BookPanelBody from './BookPanelBody';
 import BookPanelFooter from './BookPanelFooter';
 import { useBookExpand } from './hooks/useBookExpand';
 import { useBookTransition } from './hooks/useBookTransition';
-import { isNarrowView, useNarrowView } from '@/app/components/narrow';
+import { isNarrowView } from '@/app/components/narrow';
 import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
@@ -16,13 +16,10 @@ type Props = {
 };
 
 const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange, onClose }: Props) => {
-  const narrow = useNarrowView();
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
   });
-  const { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey, {
-    startExpanded: narrow,
-  });
+  const { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey);
   const exiting = status === 'exiting';
   const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
 
