@@ -42,26 +42,28 @@ const BookPanelBody = ({
 
   return (
     <div className={cx('book-panel-body', entering && 'is-entering')}>
-      <BookPanelLocationTags locationCode={locationCode} locationNames={locationNames} />
       <div className="book-panel-hero">
-        <div className="book-panel-meta book-fade book-fade-title">
-          <div className="book-panel-meta-text">
-            <p className="book-title">{book.title}</p>
-            <p className="book-author">{book.author}</p>
-          </div>
-          {canShuffle && (
-            <div className="book-panel-actions">
-              <button
-                type="button"
-                className="book-panel-icon-btn"
-                onClick={onShuffle}
-                aria-label="Show another book"
-                disabled={exiting}
-              >
-                <RetryIcon />
-              </button>
+        <div className="book-panel-hero-main book-fade book-fade-title">
+          <div className="book-panel-meta">
+            <div className="book-panel-meta-text">
+              <p className="book-title">{book.title}</p>
+              <p className="book-author">{book.author}</p>
             </div>
-          )}
+            {canShuffle && (
+              <div className="book-panel-actions">
+                <button
+                  type="button"
+                  className="book-panel-icon-btn"
+                  onClick={onShuffle}
+                  aria-label="Show another book"
+                  disabled={exiting}
+                >
+                  <RetryIcon />
+                </button>
+              </div>
+            )}
+          </div>
+          <BookPanelLocationTags locationCode={locationCode} locationNames={locationNames} />
         </div>
         <img
           className="book-panel-cover book-fade book-fade-cover"

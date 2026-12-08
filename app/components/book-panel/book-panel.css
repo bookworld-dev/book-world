@@ -232,6 +232,12 @@
   align-items: stretch;
 }
 
+.book-panel-hero-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .book-panel-meta {
   display: flex;
   flex-direction: row;
@@ -309,11 +315,11 @@
 /* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
   .book-title {
-    font-size: 18px;
+    font-size: 24px;
   }
 
   .book-author {
-    font-size: 14px;
+    font-size: 17px;
   }
 
   .book-panel-details.is-open .book-panel-details-inner {
@@ -351,35 +357,27 @@
     min-height: 0;
   }
 
-  .book-panel-location-tags {
-    order: 2;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0 0;
-  }
-
   .book-panel-hero {
-    order: 1;
     flex-direction: row;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
+  }
+
+  .book-panel-hero-main {
+    flex: 1;
   }
 
   .book-panel-meta {
     margin-top: 0;
-    flex: 1;
-    min-width: 0;
   }
 
   .book-panel-cover {
-    width: 4.75rem;
+    width: 7.25rem;
     flex-shrink: 0;
     align-self: flex-start;
   }
 
   .book-panel-description-slot {
-    order: 3;
     flex: 1;
     min-height: 0;
     display: flex;
