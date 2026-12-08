@@ -195,12 +195,12 @@
 }
 
 .book-panel {
-  --book-panel-max-height: min(84vh, 780px);
-  --book-text-room: 260px;
+  --book-panel-max-height: min(88vh, 880px);
+  --book-text-room: 280px;
   --book-cover-ratio: 1.5;
   --book-cover-width: min(
-    30vw,
-    22rem,
+    36vw,
+    28rem,
     calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
   );
   --book-expand-shift: 0px;
