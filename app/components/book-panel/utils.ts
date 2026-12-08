@@ -2,8 +2,9 @@ import { isNarrowView } from '@/app/components/narrow';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 
 const DETAILS_MARGIN = 12;
-const DESKTOP_PANEL_HEIGHT_FALLBACK = 960;
 const TOP_GAP = 24;
+/** Expanded desktop panel: flush to viewport top (content uses panel padding). */
+const DESKTOP_EXPANDED_TOP_INSET = 0;
 
 type Step = { after: number | 'frame'; run: () => void };
 
@@ -55,23 +56,10 @@ export const fitExpandedDetails = (panel: HTMLElement, details: HTMLElement) => 
 };
 
 export const desktopExpandedPanelHeight = (panel: HTMLElement | null) => {
-  if (!panel) {
-    return Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
-  }
+  if (!panel) return window.innerHeight;
 
-  const raw = getComputedStyle(panel).getPropertyValue('--book-panel-max-height').trim();
-  if (!raw) {
-    return Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
-  }
-
-  const probe = document.createElement('div');
-  probe.style.cssText =
-    'position:fixed;visibility:hidden;pointer-events:none;height:var(--book-panel-probe-height);';
-  probe.style.setProperty('--book-panel-probe-height', raw);
-  document.body.appendChild(probe);
-  const height = Math.round(probe.getBoundingClientRect().height);
-  document.body.removeChild(probe);
-  return height > 0 ? height : Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
+  const bottom = panel.getBoundingClientRect().bottom;
+  return Math.max(panel.offsetHeight, Math.round(bottom - DESKTOP_EXPANDED_TOP_INSET));
 };
 
 export const measureExpand = (

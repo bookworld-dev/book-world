@@ -244,6 +244,9 @@
   .book-panel.is-expanded {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
+    max-height: none;
+    padding-top: 14px;
     overflow: hidden;
   }
 
