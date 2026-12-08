@@ -142,6 +142,7 @@ const WorldMap = ({ activeLocations }: Props) => {
         locationNames={locations.names}
         expanded={readingMore}
         onExpandedChange={onExpandedChange}
+        onClose={() => select(null)}
       />
 
       <CountrySearch

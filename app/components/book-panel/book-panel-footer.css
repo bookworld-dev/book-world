@@ -1,0 +1,30 @@
+.book-panel-footer {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .book-panel-footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    pointer-events: auto;
+  }
+
+  .book-panel-close-btn {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #1a1a1a;
+    cursor: crosshair;
+  }
+}

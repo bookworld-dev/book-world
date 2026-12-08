@@ -1,5 +1,6 @@
 import './book-panel.css';
 import BookPanelBody from './BookPanelBody';
+import BookPanelFooter from './BookPanelFooter';
 import { useBookExpand } from './hooks/useBookExpand';
 import { useBookTransition } from './hooks/useBookTransition';
 import { isNarrowView, useNarrowView } from '@/app/components/narrow';
@@ -11,9 +12,10 @@ type Props = {
   leaving: boolean;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
+  onClose: () => void;
 };
 
-const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange }: Props) => {
+const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange, onClose }: Props) => {
   const narrow = useNarrowView();
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
@@ -57,6 +59,7 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
           onReadMore={() => onExpandedChange(true)}
         />
       )}
+      <BookPanelFooter onClose={onClose} />
     </div>
   );
 };
