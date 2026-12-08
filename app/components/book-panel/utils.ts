@@ -1,6 +1,8 @@
+import { isNarrowView } from '@/app/components/narrow';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 
 const DETAILS_MARGIN = 12;
+const DESKTOP_PANEL_HEIGHT_FALLBACK = 960;
 const TOP_GAP = 24;
 
 type Step = { after: number | 'frame'; run: () => void };
@@ -52,12 +54,46 @@ export const fitExpandedDetails = (panel: HTMLElement, details: HTMLElement) => 
   return Math.max(0, panelRect.bottom - TOP_GAP - chrome);
 };
 
+export const desktopExpandedPanelHeight = (panel: HTMLElement | null) => {
+  if (!panel) {
+    return Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
+  }
+
+  const raw = getComputedStyle(panel).getPropertyValue('--book-panel-max-height').trim();
+  if (!raw) {
+    return Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
+  }
+
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;height:var(--book-panel-probe-height);';
+  probe.style.setProperty('--book-panel-probe-height', raw);
+  document.body.appendChild(probe);
+  const height = Math.round(probe.getBoundingClientRect().height);
+  document.body.removeChild(probe);
+  return height > 0 ? height : Math.min(window.innerHeight * 0.92, DESKTOP_PANEL_HEIGHT_FALLBACK);
+};
+
 export const measureExpand = (
   panel: HTMLElement | null,
   details: HTMLElement | null,
   preview: HTMLElement | null,
 ) => {
   const fullHeight = details?.scrollHeight ?? 120;
+
+  if (!isNarrowView()) {
+    if (!panel || !details) return { shift: 0, detailsHeight: fullHeight };
+
+    const panelTop = panel.getBoundingClientRect().top;
+    const detailsTop = details.getBoundingClientRect().top;
+    const expandedBottom = panelTop + desktopExpandedPanelHeight(panel);
+    const detailsHeight = Math.max(
+      0,
+      Math.round(expandedBottom - TOP_GAP - (detailsTop - panelTop)),
+    );
+    return { shift: 0, detailsHeight };
+  }
+
   const previewHeight = preview?.offsetHeight || 72;
   const previewMargin = preview ? parseFloat(getComputedStyle(preview).marginTop) || 0 : 12;
   const headroom = Math.max(0, (panel?.getBoundingClientRect().top ?? Infinity) - TOP_GAP);

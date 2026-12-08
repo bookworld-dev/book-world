@@ -19,9 +19,11 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
   });
-  const { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(expanded, bookKey, {
-    leaving,
-  });
+  const { expand, detailsMaxHeight, panelLayoutHeight, panelRef, detailsInnerRef, previewRef } = useBookExpand(
+    expanded,
+    bookKey,
+    { leaving },
+  );
   const exiting = status === 'exiting';
   const isExpanded = expanded || expand.shift > 0 || expand.detailsMounted;
 
@@ -31,6 +33,7 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
       className={cx(
         'book-panel',
         isExpanded && 'is-expanded',
+        expand.detailsVisible && 'is-expand-details-visible',
         exiting && 'is-exiting',
         leaving && 'is-leaving',
         expand.instant && 'is-shift-instant',
@@ -38,6 +41,9 @@ const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedC
       style={{
         ['--book-expand-shift' as string]: `${expand.shift}px`,
         ['--book-details-max-height' as string]: detailsMaxHeight === null ? 'none' : `${detailsMaxHeight}px`,
+        ...(panelLayoutHeight === null
+          ? {}
+          : { ['--book-panel-layout-height' as string]: `${panelLayoutHeight}px` }),
       }}
     >
       {status === 'loading' && !book && <p className="book-fade book-fade-cover">Loading...</p>}

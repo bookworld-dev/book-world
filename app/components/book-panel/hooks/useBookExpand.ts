@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { isNarrowView } from '@/app/components/narrow';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { fitExpandedDetails, measureExpand, runSequence } from '../utils';
+import { desktopExpandedPanelHeight, fitExpandedDetails, measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
   detailsMounted: true,
@@ -37,6 +38,7 @@ export const useBookExpand = (
   const [expand, setExpand] = useState<ExpandVisual>(openNow ? OPENED : IDLE_EXPAND);
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
+  const [panelLayoutHeight, setPanelLayoutHeight] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -45,34 +47,53 @@ export const useBookExpand = (
   if (shownKey !== resetKey) {
     setShownKey(resetKey);
     setExpand(openNow ? OPENED : IDLE_EXPAND);
+    setPanelLayoutHeight(null);
   }
 
   const open = () => runSequence([
     {
       after: 'frame',
       run: () => {
+        const panel = panelRef.current;
         const details = detailsInnerRef.current;
         if (details) details.scrollTop = 0;
-        const { shift, detailsHeight } = measureExpand(panelRef.current, details, previewRef.current);
+        if (panel && !isNarrowView()) {
+          setPanelLayoutHeight(panel.offsetHeight);
+        }
+        const { shift, detailsHeight } = measureExpand(panel, details, previewRef.current);
         openShift.current = shift;
         setDetailsMaxHeight(detailsHeight);
         setExpand(mounting(shift));
       },
     },
-    { after: 'frame', run: () => setExpand(OPENED) },
+    {
+      after: 'frame',
+      run: () => {
+        if (panelRef.current && !isNarrowView()) {
+          setPanelLayoutHeight(desktopExpandedPanelHeight(panelRef.current));
+        }
+        setExpand(OPENED);
+      },
+    },
   ]);
 
   const close = () => runSequence([
     ...(expand.detailsMounted
       ? [{ after: 'frame' as const, run: () => setExpand(lowering(openShift.current)) }]
       : []),
-    { after: 'frame', run: () => setExpand(IDLE_EXPAND) },
+  {
+    after: 'frame',
+    run: () => {
+      setPanelLayoutHeight(null);
+      setExpand(IDLE_EXPAND);
+    },
+  },
   ]);
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));
 
   useLayoutEffect(() => {
-    if (!openNow) return;
+    if (!openNow && (!expanded || isNarrowView())) return;
     const panel = panelRef.current;
     const details = detailsInnerRef.current;
     if (!panel || !details) return;
@@ -87,12 +108,12 @@ export const useBookExpand = (
     const observer = new ResizeObserver(fit);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [openNow, resetKey]);
+  }, [openNow, expanded, resetKey]);
 
   useEffect(() => {
     if (openNow || leaving) return;
     return animate(expanded);
   }, [expanded, resetKey, openNow, leaving]);
 
-  return { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef };
+  return { expand, detailsMaxHeight, panelLayoutHeight, panelRef, detailsInnerRef, previewRef };
 };
