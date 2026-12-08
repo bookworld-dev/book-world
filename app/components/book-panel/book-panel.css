@@ -199,9 +199,10 @@
   --book-text-room: 300px;
   --book-cover-ratio: 1.5;
   --book-cover-width: min(
-    63vw,
-    51rem,
-    calc(((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio)) * 1.5)
+    calc(100vw - 1vw - 1.25rem),
+    52.5vw,
+    42.5rem,
+    calc(((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio)) * 1.25)
   );
   --book-expand-shift: 0px;
   position: absolute;
