@@ -298,35 +298,3 @@
 .book-panel.is-leaving * {
   pointer-events: none;
 }
-
-/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
-@media (max-width: 640px) {
-  .book-panel-details.is-open .book-panel-details-inner {
-    padding-right: 0;
-    scrollbar-width: none;
-    scrollbar-gutter: auto;
-  }
-
-  .book-panel-details.is-open .book-panel-details-inner::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-
-  .book-panel {
-    --book-panel-max-height: calc(var(--viewport-height) - 24px);
-    --book-text-room: 140px;
-    --book-cover-width: min(
-      calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
-      calc((var(--book-panel-max-height) - var(--book-text-room)) / var(--book-cover-ratio))
-    );
-    left: 50%;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    padding: 0 0 12px;
-    transform: translate(-50%, calc(-1 * var(--book-expand-shift)));
-  }
-
-  .book-panel > .book-fade-cover {
-    text-align: center;
-  }
-}

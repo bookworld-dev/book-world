@@ -6,22 +6,6 @@
   background: #ffffff;
 }
 
-/* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
-@media (max-width: 640px) {
-  html,
-  body {
-    overflow: hidden;
-  }
-
-  .map-stage {
-    position: fixed;
-    top: var(--viewport-top);
-    left: 0;
-    width: 100%;
-    height: var(--viewport-height);
-  }
-}
-
 .map-hover-label {
   position: absolute;
   background: white;

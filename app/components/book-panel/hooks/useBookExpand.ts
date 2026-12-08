@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { fitExpandedDetails, measureExpand, runSequence } from '../utils';
+import { measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
   detailsMounted: true,
@@ -23,17 +23,8 @@ const lowering = (shift: number): ExpandVisual => ({
   instant: true,
 });
 
-type BookExpandOptions = {
-  startExpanded?: boolean;
-};
-
-export const useBookExpand = (
-  expanded: boolean,
-  resetKey: number,
-  { startExpanded = false }: BookExpandOptions = {},
-) => {
-  const openNow = startExpanded && expanded;
-  const [expand, setExpand] = useState<ExpandVisual>(openNow ? OPENED : IDLE_EXPAND);
+export const useBookExpand = (expanded: boolean, resetKey: number) => {
+  const [expand, setExpand] = useState(IDLE_EXPAND);
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -43,7 +34,7 @@ export const useBookExpand = (
 
   if (shownKey !== resetKey) {
     setShownKey(resetKey);
-    setExpand(openNow ? OPENED : IDLE_EXPAND);
+    setExpand(IDLE_EXPAND);
   }
 
   const open = () => runSequence([
@@ -70,28 +61,7 @@ export const useBookExpand = (
 
   const animate = useEffectEvent((toOpen: boolean) => (toOpen ? open() : close()));
 
-  useLayoutEffect(() => {
-    if (!openNow) return;
-    const panel = panelRef.current;
-    const details = detailsInnerRef.current;
-    if (!panel || !details) return;
-
-    const fit = () => {
-      const next = Math.round(fitExpandedDetails(panel, details));
-      setDetailsMaxHeight((current) => (current === next ? current : next));
-    };
-
-    details.scrollTop = 0;
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, [openNow, resetKey]);
-
-  useEffect(() => {
-    if (openNow) return;
-    return animate(expanded);
-  }, [expanded, resetKey, openNow]);
+  useEffect(() => animate(expanded), [expanded, resetKey]);
 
   return { expand, detailsMaxHeight, panelRef, detailsInnerRef, previewRef };
 };

@@ -45,13 +45,6 @@ export const runSequence = (steps: Step[]) => {
   return () => pending.cancel();
 };
 
-export const fitExpandedDetails = (panel: HTMLElement, details: HTMLElement) => {
-  const panelRect = panel.getBoundingClientRect();
-  const detailsRect = details.getBoundingClientRect();
-  const chrome = detailsRect.top - panelRect.top;
-  return Math.max(0, panelRect.bottom - TOP_GAP - chrome);
-};
-
 export const measureExpand = (
   panel: HTMLElement | null,
   details: HTMLElement | null,

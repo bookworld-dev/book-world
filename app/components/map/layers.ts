@@ -61,30 +61,17 @@ const lineLayer = (
   ...zoom,
 });
 
-const NARROW_OUTLINE_WIDTH = 1;
-const NARROW_FILL_DELAY_MS = 220;
-
-const outlinePaint = (
-  opacity: number,
-  fadeMs: number,
-  width: LinePaint['line-width'] = HIGHLIGHT_OUTLINE_WIDTH,
-): LinePaint => ({
+const outlinePaint = (opacity: number, fadeMs: number): LinePaint => ({
   'line-color': HIGHLIGHT_OUTLINE_COLOR,
-  'line-width': width,
+  'line-width': HIGHLIGHT_OUTLINE_WIDTH,
   'line-opacity': opacity,
   'line-opacity-transition': { duration: fadeMs, delay: 0 },
 });
 
-const fillPaint = (
-  color: string,
-  opacity: number,
-  fadeMs: number,
-  outline: string,
-  delay = 0,
-): FillPaint => ({
+const fillPaint = (color: string, opacity: number, fadeMs: number, outline: string): FillPaint => ({
   'fill-color': color,
   'fill-opacity': opacity,
-  'fill-opacity-transition': { duration: fadeMs, delay },
+  'fill-opacity-transition': { duration: fadeMs, delay: 0 },
   'fill-outline-color': outline,
 });
 
@@ -117,13 +104,10 @@ export const buildHighlightLayers = (
   slots: (HighlightSlot | null)[],
   fadeMs: number,
   withParentCountry: boolean,
-  narrow = false,
 ): LayerGroup => {
-  const fillDelay = narrow ? NARROW_FILL_DELAY_MS : 0;
-  const lineWidth = narrow ? NARROW_OUTLINE_WIDTH : HIGHLIGHT_OUTLINE_WIDTH;
   const paint = (code: string | null, opacity: number) =>
-    fillPaint(HIGHLIGHT_COLOR, code ? opacity : 0, fadeMs, OUTLINE_COLOR, fillDelay);
-  const outline = (code: string | null, opacity: number) => outlinePaint(code ? opacity : 0, fadeMs, lineWidth);
+    fillPaint(HIGHLIGHT_COLOR, code ? opacity : 0, fadeMs, OUTLINE_COLOR);
+  const outline = (code: string | null, opacity: number) => outlinePaint(code ? opacity : 0, fadeMs);
 
   const perSlot = slots.map((slot, index) => {
     const { country, state } = splitCode(slot?.code ?? null);
