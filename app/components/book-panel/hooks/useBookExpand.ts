@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { isNarrowView } from '@/app/components/narrow';
 import { IDLE_EXPAND, type ExpandVisual } from '../types';
-import { DESKTOP_EXPAND_DETAILS_DELAY_MS, OVERLAY_FADE_OUT_MS } from '../constants';
+import { DESKTOP_EXPAND_DETAILS_DELAY_MS, DESKTOP_EXPAND_DURATION_MS } from '../constants';
 import { desktopExpandedPanelHeight, fitExpandedDetails, measureExpand, runSequence } from '../utils';
 
 const OPENED: ExpandVisual = {
@@ -9,7 +9,7 @@ const OPENED: ExpandVisual = {
   detailsVisible: true,
   readMoreFaded: true,
   readMoreCollapsed: true,
-  overlayFading: false,
+  collapsing: false,
   shift: 0,
   instant: false,
 };
@@ -25,17 +25,17 @@ const EXPANDING_LAYOUT: ExpandVisual = {
   detailsVisible: false,
   readMoreFaded: true,
   readMoreCollapsed: true,
-  overlayFading: false,
+  collapsing: false,
   shift: 0,
   instant: false,
 };
 
-const OVERLAY_FADING: ExpandVisual = {
+const COLLAPSING: ExpandVisual = {
   detailsMounted: true,
-  detailsVisible: true,
-  readMoreFaded: true,
-  readMoreCollapsed: true,
-  overlayFading: true,
+  detailsVisible: false,
+  readMoreFaded: false,
+  readMoreCollapsed: false,
+  collapsing: true,
   shift: 0,
   instant: false,
 };
@@ -55,8 +55,6 @@ export const useBookExpand = (
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
   const [panelLayoutHeight, setPanelLayoutHeight] = useState<number | null>(null);
-  const [reenterKey, setReenterKey] = useState(0);
-  const [layoutInstant, setLayoutInstant] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -126,18 +124,15 @@ export const useBookExpand = (
     }
 
     return runSequence([
-      { after: 'frame', run: () => setExpand(OVERLAY_FADING) },
       {
-        after: OVERLAY_FADE_OUT_MS,
+        after: 'frame',
         run: () => {
-          setLayoutInstant(true);
           setPanelLayoutHeight(null);
           setDetailsMaxHeight(null);
-          setReenterKey((key) => key + 1);
-          setExpand(IDLE_EXPAND);
+          setExpand(COLLAPSING);
         },
       },
-      { after: 'frame', run: () => setLayoutInstant(false) },
+      { after: DESKTOP_EXPAND_DURATION_MS, run: () => setExpand(IDLE_EXPAND) },
     ]);
   };
 
@@ -166,14 +161,5 @@ export const useBookExpand = (
     return animate(expanded);
   }, [expanded, resetKey, openNow, leaving]);
 
-  return {
-    expand,
-    detailsMaxHeight,
-    panelLayoutHeight,
-    reenterKey,
-    layoutInstant,
-    panelRef,
-    detailsInnerRef,
-    previewRef,
-  };
+  return { expand, detailsMaxHeight, panelLayoutHeight, panelRef, detailsInnerRef, previewRef };
 };

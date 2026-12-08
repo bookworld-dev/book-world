@@ -206,15 +206,10 @@
   align-items: stretch;
   width: 100%;
   opacity: 1;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.4s ease;
   pointer-events: auto;
   user-select: text;
   -webkit-user-select: text;
-}
-
-.book-panel.is-overlay-fading .book-panel-body {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .book-panel.is-exiting .book-panel-body {
@@ -379,6 +374,11 @@
     flex: 1;
     min-height: 0;
     margin-top: 14px;
+  }
+
+  .book-panel.is-collapsing .book-panel-description-slot {
+    flex: 0 1 auto;
+    margin-top: 0;
   }
 
   .book-panel.is-expanded .book-panel-details.is-open {
