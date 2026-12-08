@@ -168,6 +168,7 @@
   -webkit-user-select: text;
 }
 
+.book-panel-body.is-entering .book-fade-tags { animation-delay: 0s; }
 .book-panel-body.is-entering .book-fade-cover { animation-delay: 0s; }
 .book-panel-body.is-entering .book-fade-title { animation-delay: 0.32s; }
 .book-panel-body.is-entering .book-fade-desc { animation-delay: 0.64s; }

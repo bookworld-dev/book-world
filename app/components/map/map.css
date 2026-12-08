@@ -24,15 +24,6 @@
 
 .map-hover-label {
   position: absolute;
-  padding: 4px 8px;
-  border: 1px solid #000;
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #000;
-  font-size: 13px;
-  line-height: 1.25;
   pointer-events: none;
   z-index: 9;
 }
@@ -48,9 +39,7 @@
 
 .map-frost-overlay.is-active {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .map-stage-canvas {

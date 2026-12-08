@@ -3,6 +3,7 @@ import type { Book } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 import { RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
+import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
 import type { ExpandVisual } from './types';
@@ -10,6 +11,8 @@ import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
   book: Book;
+  locationCode: string;
+  locationNames: Record<string, string>;
   canShuffle: boolean;
   exiting: boolean;
   expand: ExpandVisual;
@@ -22,6 +25,8 @@ type Props = {
 
 const BookPanelBody = ({
   book,
+  locationCode,
+  locationNames,
   canShuffle,
   exiting,
   expand,
@@ -37,6 +42,7 @@ const BookPanelBody = ({
 
   return (
     <div className={cx('book-panel-body', entering && 'is-entering')}>
+      <BookPanelLocationTags locationCode={locationCode} locationNames={locationNames} />
       <img
         className="book-panel-cover book-fade book-fade-cover"
         src={generateCoverUrl(book.id)}
