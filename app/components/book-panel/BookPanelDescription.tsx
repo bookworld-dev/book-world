@@ -34,7 +34,7 @@ const BookPanelDescription = ({
         'book-fade',
         'book-fade-desc',
         expand.readMoreFaded && 'is-faded',
-        expand.readMoreCollapsed && 'is-collapsed',
+        expand.readMoreFaded && 'is-collapsed',
       )}
       aria-hidden={expand.readMoreFaded}
     >
