@@ -28,6 +28,12 @@
   position: absolute;
   pointer-events: none;
   z-index: 9;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.map-stage.is-overlay-open .map-hover-label {
+  opacity: 0;
 }
 
 .map-frost-overlay {
