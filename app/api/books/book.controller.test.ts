@@ -71,7 +71,7 @@ const mockedServiceGetBooksWithoutTags =
 
 describe('getRandomBookByLocationCode', async () => {
   it('gets random book from service', async () => {
-    const payload = { ...exampleBook, canShuffle: true };
+    const payload = { ...exampleBook, canShuffle: true, locationCodes: ['US'] };
     mockedServiceGetRandomBookByLocationCode.mockResolvedValue(payload);
     expect(await bookController.getRandomBookByLocationCode(exampleCountry.code)).toEqual(payload);
   });

@@ -139,6 +139,7 @@ const WorldMap = ({ activeLocations }: Props) => {
 
       <BookDetails
         locationCode={selectedCode}
+        locationNames={locations.names}
         expanded={readingMore}
         onExpandedChange={onExpandedChange}
       />

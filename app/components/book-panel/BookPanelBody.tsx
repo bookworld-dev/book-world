@@ -1,15 +1,18 @@
 import type { RefObject } from 'react';
-import type { Book } from '@/app/lib/types';
+import type { RandomBook } from '@/app/lib/types';
 import { generateCoverUrl } from '@/app/lib/utils/cover';
 import { RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
+import BookPanelLocationTags from './BookPanelLocationTags';
 import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
 import type { ExpandVisual } from './types';
 import { cx } from '@/app/lib/utils/cx';
 
 type Props = {
-  book: Book;
+  book: RandomBook;
+  locationCode: string;
+  locationNames: Record<string, string>;
   canShuffle: boolean;
   exiting: boolean;
   expand: ExpandVisual;
@@ -22,6 +25,8 @@ type Props = {
 
 const BookPanelBody = ({
   book,
+  locationCode,
+  locationNames,
   canShuffle,
   exiting,
   expand,
@@ -47,6 +52,11 @@ const BookPanelBody = ({
           <p className="book-title">{book.title}</p>
           <p className="book-author">{book.author}</p>
         </div>
+        <BookPanelLocationTags
+          locationCode={locationCode}
+          locationNames={locationNames}
+          bookLocationCodes={book.locationCodes}
+        />
         {canShuffle && (
           <div className="book-panel-actions">
             <button
