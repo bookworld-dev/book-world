@@ -201,7 +201,7 @@
   --book-expand-duration: 0.78s;
   --book-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --book-panel-max-height: min(92vh, 960px);
-  --book-panel-expanded-width: min(43vw, 35rem);
+  --book-panel-expanded-width: min(36.5vw, 30rem);
   --book-text-room: 300px;
   --book-cover-ratio: 1.5;
   --book-cover-width: min(
