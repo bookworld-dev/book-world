@@ -64,12 +64,12 @@
 }
 
 .book-desc-preview {
-  margin-top: 12px;
+  margin-top: 0;
   padding-right: 13px;
   width: 100%;
   overflow: hidden;
   transition:
-    margin-top 0.45s var(--book-expand-ease, ease),
+    margin-top var(--book-expand-duration) var(--book-expand-ease),
     opacity 0.35s ease;
 }
 
@@ -380,6 +380,10 @@
     transition: margin-top var(--book-expand-duration) var(--book-expand-ease);
   }
 
+  .book-panel:not(.is-expanded) .book-panel-description-slot {
+    margin-top: 8px;
+  }
+
   .book-panel.is-expanded .book-panel-description-slot {
     flex: 1;
     min-height: 0;
@@ -388,7 +392,6 @@
 
   .book-panel.is-collapsing .book-panel-description-slot {
     flex: 0 1 auto;
-    margin-top: 8px;
   }
 
   .book-panel.is-collapsing .book-panel-hero-main {

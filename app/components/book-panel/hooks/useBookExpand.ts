@@ -65,6 +65,7 @@ export const useBookExpand = (
   const [shownKey, setShownKey] = useState(resetKey);
   const [detailsMaxHeight, setDetailsMaxHeight] = useState<number | null>(null);
   const [panelLayoutHeight, setPanelLayoutHeight] = useState<number | null>(null);
+  const [layoutInstant, setLayoutInstant] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const detailsInnerRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -126,6 +127,16 @@ export const useBookExpand = (
     ]);
   };
 
+  const releasePanelHeight = () => {
+    const panel = panelRef.current;
+    if (panel) setPanelLayoutHeight(panel.offsetHeight);
+    requestAnimationFrame(() => {
+      setLayoutInstant(true);
+      setPanelLayoutHeight(null);
+      requestAnimationFrame(() => setLayoutInstant(false));
+    });
+  };
+
   const close = () => {
     if (!expand.detailsMounted) {
       setPanelLayoutHeight(null);
@@ -148,12 +159,21 @@ export const useBookExpand = (
             }
           },
         },
-        { after: COLLAPSE_DETAILS_EXIT_MS, run: () => setExpand(COLLAPSING_PREVIEW) },
+        {
+          after: COLLAPSE_DETAILS_EXIT_MS,
+          run: () => {
+            setExpand(COLLAPSING_PREVIEW);
+            requestAnimationFrame(() => {
+              const panel = panelRef.current;
+              if (panel) setPanelLayoutHeight(panel.offsetHeight);
+            });
+          },
+        },
         {
           after: DESKTOP_EXPAND_DURATION_MS - COLLAPSE_DETAILS_EXIT_MS,
           run: () => setExpand(IDLE_EXPAND),
         },
-        { after: 'frame', run: () => setPanelLayoutHeight(null) },
+        { after: 'frame', run: () => releasePanelHeight() },
       ]);
     }
 
@@ -198,5 +218,13 @@ export const useBookExpand = (
     return animate(expanded);
   }, [expanded, resetKey, openNow, leaving]);
 
-  return { expand, detailsMaxHeight, panelLayoutHeight, panelRef, detailsInnerRef, previewRef };
+  return {
+    expand,
+    detailsMaxHeight,
+    panelLayoutHeight,
+    layoutInstant,
+    panelRef,
+    detailsInnerRef,
+    previewRef,
+  };
 };
