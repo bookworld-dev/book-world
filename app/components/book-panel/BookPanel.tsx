@@ -13,12 +13,7 @@ type Props = {
   onExpandedChange: (expanded: boolean) => void;
 };
 
-<<<<<<< HEAD
 const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange }: Props) => {
-  const narrow = useNarrowView();
-=======
-const BookPanel = ({ locationCode, locationNames, leaving, expanded, onExpandedChange, onClose }: Props) => {
->>>>>>> bd552e2 (Desktop read-more expand/collapse and map hover labels.)
   const { book, status, bookKey, canShuffle, shuffle } = useBookTransition(locationCode, () => {
     if (!isNarrowView()) onExpandedChange(false);
   });
