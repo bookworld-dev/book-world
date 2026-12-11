@@ -7,10 +7,8 @@ const toParagraphs = (text: string) =>
 
 type Props = {
   description: string;
-  truncated: boolean;
   expand: ExpandVisual;
   expandBusy: boolean;
-  previewTextRef: RefObject<HTMLParagraphElement | null>;
   previewRef: RefObject<HTMLDivElement | null>;
   detailsInnerRef: RefObject<HTMLDivElement | null>;
   onReadMore: () => void;
@@ -19,10 +17,8 @@ type Props = {
 
 const BookPanelDescription = ({
   description,
-  truncated,
   expand,
   expandBusy,
-  previewTextRef,
   previewRef,
   detailsInnerRef,
   onReadMore,
@@ -34,10 +30,10 @@ const BookPanelDescription = ({
       className={cx('book-desc-preview', expand.readMoreFaded && 'is-preview-hidden')}
       aria-hidden={expand.readMoreFaded}
     >
-      <p ref={previewTextRef} className="book-description is-preview">
+      <p className="book-description is-preview">
         {description}
       </p>
-      {truncated && !dockReadMore && (
+      {!dockReadMore && (
         <button
           type="button"
           className="book-read-more"
@@ -45,7 +41,7 @@ const BookPanelDescription = ({
           disabled={expandBusy}
           tabIndex={expand.readMoreFaded ? -1 : 0}
         >
-          Read more
+          View more
         </button>
       )}
     </div>

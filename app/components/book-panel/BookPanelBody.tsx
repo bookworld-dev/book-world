@@ -4,7 +4,6 @@ import { generateCoverUrl } from '@/app/lib/utils/cover';
 import { CloseIcon, RetryIcon } from './BookPanelIcons';
 import BookPanelDescription from './BookPanelDescription';
 import BookPanelLocationTags from './BookPanelLocationTags';
-import { useDescriptionTruncation } from './hooks/useDescriptionTruncation';
 import { useEnterAnimation } from './hooks/useEnterAnimation';
 import { useNarrowView } from '@/app/components/narrow';
 import type { ExpandVisual } from './types';
@@ -45,9 +44,8 @@ const BookPanelBody = ({
 }: Props) => {
   const narrow = useNarrowView();
   const entering = useEnterAnimation(bookKey);
-  const { truncated, previewTextRef } = useDescriptionTruncation();
   const expandBusy = exiting || expanded || expand.detailsMounted || expand.shift > 0;
-  const showDockedReadMore = narrow && truncated && !expand.readMoreFaded;
+  const showDockedReadMore = narrow && !expand.readMoreFaded;
   const coverCollapseEnabled = narrow && expanded && !exiting;
 
   const onCoverCollapse = () => {
@@ -104,10 +102,8 @@ const BookPanelBody = ({
         <div className="book-panel-description-slot book-fade book-fade-desc">
           <BookPanelDescription
             description={book.description}
-            truncated={truncated}
             expand={expand}
             expandBusy={expandBusy}
-            previewTextRef={previewTextRef}
             previewRef={previewRef}
             detailsInnerRef={detailsInnerRef}
             onReadMore={onReadMore}
@@ -130,7 +126,7 @@ const BookPanelBody = ({
               onClick={onReadMore}
               disabled={expandBusy}
             >
-              Read more
+              View more
             </button>
           )}
           <button
