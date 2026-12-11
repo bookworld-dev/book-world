@@ -8,11 +8,6 @@
 
 /* Keep in step with NARROW_MAX_WIDTH_PX in app/components/narrow.ts */
 @media (max-width: 640px) {
-  html,
-  body {
-    overflow: hidden;
-  }
-
   .map-stage {
     --map-bottom-control-bottom: 1.25rem;
     --map-bottom-control-height: 34px;
@@ -21,6 +16,12 @@
     left: 0;
     width: 100%;
     height: var(--viewport-height);
+    max-height: var(--viewport-height);
+  }
+
+  .map-stage-canvas {
+    height: 100%;
+    max-height: var(--viewport-height);
   }
 
   .map-frost-overlay.is-active {

@@ -46,7 +46,7 @@ const WorldMap = ({ activeLocations }: Props) => {
   const [readingMore, setReadingMore] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const narrow = useNarrowView();
-  useAppViewport(() => mapRef.current?.getMap()?.resize());
+  useAppViewport(narrow, () => mapRef.current?.getMap()?.resize());
 
   const locations = useMemo(() => indexLocations(activeLocations), [activeLocations]);
   const { hover, onMouseMove, clearHover } = useMapHover(locations.names);
