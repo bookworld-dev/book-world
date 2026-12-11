@@ -40,6 +40,29 @@
   margin-top: 0.8em;
 }
 
+.book-description-rich {
+  white-space: normal;
+}
+
+.book-description-rich p {
+  margin: 0 0 0.8em;
+}
+
+.book-description-rich p:last-child {
+  margin-bottom: 0;
+}
+
+.book-description-rich ul,
+.book-description-rich ol {
+  margin: 0 0 0.8em 1.1em;
+  padding: 0;
+}
+
+.book-description-rich a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
 @property --para-tail-alpha {
   syntax: '<number>';
   inherits: false;
