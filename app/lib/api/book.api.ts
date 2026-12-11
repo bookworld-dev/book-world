@@ -37,6 +37,16 @@ export const deleteBook = async (bookId: string): Promise<void> => {
   await apiDelete(`/api/books/${bookId}`);
 };
 
+export const updateBookCover = async (bookId: string, cover: File): Promise<void> => {
+  const formData = new FormData();
+  formData.append('cover', cover);
+  const res = await fetch(`/api/books/${bookId}/cover`, { method: 'PUT', body: formData });
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.message || 'API request failed');
+  }
+};
+
 export const createBookLocation = async (bookLocation: BookLocation): Promise<BookLocation> => {
   const { bookId, locationId } = bookLocation;
   const formData = new FormData();

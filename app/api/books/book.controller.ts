@@ -27,6 +27,9 @@ export const deleteBookById = async (id: string) => {
 export const updateBook = async (id: string, fields: BookUpdateRequest): Promise<Book> =>
   bookService.updateBook(id, fields);
 
+export const replaceBookCover = async (id: string, cover: File): Promise<void> =>
+  bookService.replaceBookCover(id, cover);
+
 export const updateBookDescription = async (id: string, description: string): Promise<Book> =>
   bookService.updateBookDescription(id, description);
 

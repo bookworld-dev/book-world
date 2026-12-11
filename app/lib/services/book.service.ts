@@ -30,6 +30,11 @@ export const createBook = async ({ title, author, description, cover }: BookAPIR
 export const updateBook = async (id: string, fields: BookUpdateRequest): Promise<Book> =>
   bookRepo.updateBook(id, fields);
 
+export const replaceBookCover = async (id: string, cover: File): Promise<void> => {
+  await getBookById(id);
+  await uploadCover(cover, id);
+};
+
 export const updateBookDescription = async (id: string, description: string): Promise<Book> =>
   bookRepo.updateBookDescription(id, description);
 

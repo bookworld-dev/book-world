@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteBook, updateBook } from "@/app/lib/api/book.api";
+import { deleteBook, updateBook, updateBookCover } from "@/app/lib/api/book.api";
 import { Book } from "@/app/lib/types";
 import { generateCoverUrl } from "@/app/lib/utils/cover";
 import { useRouter } from "next/navigation";
@@ -15,14 +15,31 @@ const EditBook = ({ book }: Props) => {
   const [title, setTitle] = useState(book.title);
   const [author, setAuthor] = useState(book.author);
   const [description, setDescription] = useState(book.description ?? '');
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverVersion, setCoverVersion] = useState(0);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  const coverPreviewUrl = coverFile
+    ? URL.createObjectURL(coverFile)
+    : `${generateCoverUrl(book.id)}${coverVersion ? `?v=${coverVersion}` : ''}`;
+
+  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCoverFile(file);
+  };
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     try {
       await updateBook(book.id, { title, author, description });
+      if (coverFile) {
+        await updateBookCover(book.id, coverFile);
+        setCoverFile(null);
+        setCoverVersion(Date.now());
+      }
       router.refresh();
     } finally {
       setSaving(false);
@@ -48,9 +65,31 @@ const EditBook = ({ book }: Props) => {
   return (
     <div className="admin-section">
       <div className="admin-book-header">
-        <img className="admin-cover" src={generateCoverUrl(book.id)} alt={title} />
+        <img
+          className="admin-cover"
+          src={coverPreviewUrl}
+          alt={title}
+          onLoad={() => {
+            if (coverFile) URL.revokeObjectURL(coverPreviewUrl);
+          }}
+        />
       </div>
       <form className="admin-form" onSubmit={handleSave}>
+        <div className="admin-field">
+          <label htmlFor="edit-book-cover">Cover image</label>
+          <input
+            id="edit-book-cover"
+            type="file"
+            accept="image/png, image/jpeg"
+            onChange={handleCoverChange}
+            aria-label="book-cover"
+          />
+          {coverFile && (
+            <p style={{ fontSize: '13px', color: '#666', marginTop: '0.35rem' }}>
+              New cover selected — save changes to upload.
+            </p>
+          )}
+        </div>
         <div className="admin-field">
           <label htmlFor="edit-book-title">Title</label>
           <input
