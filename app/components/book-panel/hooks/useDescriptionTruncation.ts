@@ -32,6 +32,13 @@ const isClampedHeight = (el: HTMLParagraphElement) => {
 export const useDescriptionTruncation = (description: string, measureKey: number) => {
   const [truncated, setTruncated] = useState(false);
   const previewTextRef = useRef<HTMLParagraphElement>(null);
+  const measuredFor = useRef('');
+
+  const measureToken = `${measureKey}\0${description}`;
+  if (measuredFor.current !== measureToken) {
+    measuredFor.current = measureToken;
+    if (truncated) setTruncated(false);
+  }
 
   const measure = useEffectEvent(() => {
     const el = previewTextRef.current;
