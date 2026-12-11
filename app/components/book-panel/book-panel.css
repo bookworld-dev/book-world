@@ -36,8 +36,62 @@
   text-overflow: ellipsis;
 }
 
+.book-description.is-preview.book-description-rich {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}
+
 .book-description-para + .book-description-para {
   margin-top: 0.8em;
+}
+
+.book-description-rich {
+  white-space: normal;
+}
+
+.book-description-rich p {
+  margin: 0 0 0.8em;
+}
+
+.book-description-rich p:last-child {
+  margin-bottom: 0;
+}
+
+.book-description-rich a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.book-description-rich strong,
+.book-description-rich b {
+  font-weight: 600;
+}
+
+.book-description-rich em,
+.book-description-rich i {
+  font-style: italic;
+}
+
+.book-description-rich s {
+  text-decoration: line-through;
+}
+
+.book-description-rich code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+
+.book-description-rich blockquote {
+  margin: 0 0 0.8em;
+  padding-left: 0.75em;
+  border-left: 2px solid rgba(0, 0, 0, 0.18);
+}
+
+.book-description-rich h2,
+.book-description-rich h3 {
+  font-size: 1em;
+  font-weight: 600;
+  margin: 0 0 0.5em;
 }
 
 @property --para-tail-alpha {

@@ -1,4 +1,5 @@
 "use client";
+import BookDescriptionEditor from "@/app/admin/components/BookDescriptionEditor";
 import { useAdminToast } from "@/app/admin/components/AdminToastProvider";
 import { createBook } from "@/app/lib/api/book.api";
 import { useRouter } from "next/navigation";
@@ -92,14 +93,12 @@ const CreateBookForm = () => {
         </div>
 
         <div className="admin-field">
-          <label>Description</label>
-          <textarea
-            className="admin-input"
-            placeholder="Book description"
+          <label htmlFor="create-book-description">Description</label>
+          <BookDescriptionEditor
+            id="create-book-description"
+            ariaLabel="book-description"
             value={newBook.description}
-            onChange={handleChange('description')}
-            aria-label="book-description"
-            rows={4}
+            onChange={(description) => setNewBook((book) => ({ ...book, description }))}
           />
         </div>
 

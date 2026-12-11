@@ -305,3 +305,56 @@
   color: #991b1b;
   border: 1px solid #fecaca;
 }
+
+.admin-rich-text {
+  border: 1px solid #c8dcea;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.admin-rich-text__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid #e4edf5;
+  background: #f8fbfe;
+}
+
+.admin-rich-text__btn {
+  border: 1px solid #c8dcea;
+  border-radius: 5px;
+  background: #fff;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #333;
+}
+
+.admin-rich-text__btn[data-active="true"] {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.admin-rich-text__content {
+  min-height: 8rem;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #1a1a1a;
+}
+
+.admin-rich-text__content:focus {
+  outline: none;
+}
+
+.admin-rich-text__content p {
+  margin: 0 0 0.65em;
+}
+
+.admin-rich-text__content a {
+  color: #2563eb;
+  text-decoration: underline;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import BookDescriptionEditor from "@/app/admin/components/BookDescriptionEditor";
 import { useAdminToast } from "@/app/admin/components/AdminToastProvider";
 import { deleteBook, updateBook, updateBookCover } from "@/app/lib/api/book.api";
 import { Book } from "@/app/lib/types";
@@ -124,12 +125,11 @@ const EditBook = ({ book }: Props) => {
         </div>
         <div className="admin-field">
           <label htmlFor="edit-book-description">Description</label>
-          <textarea
+          <BookDescriptionEditor
             id="edit-book-description"
-            className="admin-input"
+            ariaLabel="book-description"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={6}
+            onChange={setDescription}
           />
         </div>
         <div className="admin-actions" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
