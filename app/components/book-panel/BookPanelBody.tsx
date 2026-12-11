@@ -126,7 +126,7 @@ const BookPanelBody = ({
               onClick={onReadMore}
               disabled={expandBusy}
             >
-              Read more
+              View more
             </button>
           )}
           <button

@@ -41,7 +41,7 @@ const BookPanelDescription = ({
           disabled={expandBusy}
           tabIndex={expand.readMoreFaded ? -1 : 0}
         >
-          Read more
+          View more
         </button>
       )}
     </div>
