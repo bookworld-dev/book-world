@@ -67,12 +67,20 @@ describe('getBookById', async () => {
   });
 });
 
-describe('updateBookDescription', async () => {
+describe('updateBook', async () => {
   it('updates the description of a book', async () => {
     const id = crypto.randomUUID();
     const book = await bookRepo.createBook(id, exampleBookReq);
-    const updated = await bookRepo.updateBookDescription(book.id, 'An updated description');
+    const updated = await bookRepo.updateBook(book.id, { description: 'An updated description' });
     expect(updated.description).toEqual('An updated description');
+  });
+
+  it('updates title and author', async () => {
+    const id = crypto.randomUUID();
+    const book = await bookRepo.createBook(id, exampleBookReq);
+    const updated = await bookRepo.updateBook(book.id, { title: 'New title', author: 'New author' });
+    expect(updated.title).toEqual('New title');
+    expect(updated.author).toEqual('New author');
   });
 });
 

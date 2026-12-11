@@ -1,6 +1,7 @@
 "use client";
+import { useAdminToast } from "@/app/admin/components/AdminToastProvider";
 import { createBook } from "@/app/lib/api/book.api";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type NewBook = {
@@ -11,6 +12,8 @@ type NewBook = {
 };
 
 const CreateBookForm = () => {
+  const router = useRouter();
+  const showToast = useAdminToast();
   const [newBook, setNewBook] = useState<NewBook>({
     title: '',
     author: '',
@@ -46,9 +49,16 @@ const CreateBookForm = () => {
     if (!cover) return;
 
     setSaving(true);
-    createBook({ ...newBook, cover }).then(book => {
-      redirect(`/admin/books/${book.id}`);
-    }).finally(() => setSaving(false));
+    createBook({ ...newBook, cover })
+      .then((book) => {
+        showToast("success", "Book created.");
+        router.push(`/admin/books/${book.id}`);
+        router.refresh();
+      })
+      .catch((error: unknown) => {
+        showToast("error", error instanceof Error ? error.message : "Could not create book.");
+      })
+      .finally(() => setSaving(false));
   }
 
   return (

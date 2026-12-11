@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/auth";
+import AdminShell from "./components/AdminShell";
 import "./styles/admin.css";
 
 export default function AdminLayout({
@@ -8,6 +9,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
+    <AdminShell>
     <div className="admin-container">
       <nav className="admin-nav">
         <div className="admin-nav-links">
@@ -30,5 +32,6 @@ export default function AdminLayout({
       </nav>
       {children}
     </div>
+    </AdminShell>
   );
 }
