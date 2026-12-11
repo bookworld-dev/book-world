@@ -1,10 +1,14 @@
 "use client";
 
+import { useAdminToast } from "@/app/admin/components/AdminToastProvider";
 import { deleteBook, updateBook, updateBookCover } from "@/app/lib/api/book.api";
 import { Book } from "@/app/lib/types";
 import { generateCoverUrl } from "@/app/lib/utils/cover";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+const saveErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Could not save changes.";
 
 type Props = {
   book: Book;
@@ -12,6 +16,7 @@ type Props = {
 
 const EditBook = ({ book }: Props) => {
   const router = useRouter();
+  const showToast = useAdminToast();
   const [title, setTitle] = useState(book.title);
   const [author, setAuthor] = useState(book.author);
   const [description, setDescription] = useState(book.description ?? '');
@@ -40,7 +45,10 @@ const EditBook = ({ book }: Props) => {
         setCoverFile(null);
         setCoverVersion(Date.now());
       }
+      showToast("success", "Changes saved.");
       router.refresh();
+    } catch (error) {
+      showToast("error", saveErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -55,9 +63,11 @@ const EditBook = ({ book }: Props) => {
     setDeleting(true);
     try {
       await deleteBook(book.id);
+      showToast("success", "Book deleted.");
       router.push('/admin');
       router.refresh();
-    } finally {
+    } catch (error) {
+      showToast("error", error instanceof Error ? error.message : "Could not delete book.");
       setDeleting(false);
     }
   };
