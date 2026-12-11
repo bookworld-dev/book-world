@@ -87,14 +87,15 @@ describe('GET /api/books/:bookId', async () => {
 });
 
 describe('PATCH /api/books/:bookId', async () => {
-  it('updates the description of a book', async () => {
+  it('updates book fields', async () => {
     const exampleBook = await insertBook(exampleBookReq);
     const reqURL = `http://localhost/api/books/${exampleBook.id}`;
     const reqParams = { params: Promise.resolve({ bookId: exampleBook.id }) };
     const description = 'An updated description';
+    const title = 'An updated title';
     const req = new NextRequest(reqURL, {
       method: 'PATCH',
-      body: JSON.stringify({ description }),
+      body: JSON.stringify({ description, title }),
       headers: { 'Content-Type': 'application/json' },
     });
     const res = await PATCH_BOOK(req, reqParams);
@@ -102,6 +103,7 @@ describe('PATCH /api/books/:bookId', async () => {
     expect(res.status).toEqual(200);
     const json = await res.json();
     expect(json.description).toEqual(description);
+    expect(json.title).toEqual(title);
   });
 });
 

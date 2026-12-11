@@ -13,6 +13,12 @@ export type BookAPIRequest = {
   cover: File;
 }
 
+export type BookUpdateRequest = {
+  title?: string;
+  author?: string;
+  description?: string;
+};
+
 export type Book = BookRequest & UUIDPrimaryKey
 
 export type RandomBook = Book & { canShuffle: boolean; locationCodes: string[] };

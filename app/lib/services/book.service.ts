@@ -1,4 +1,4 @@
-import { Book, BookAPIRequest, BookLocation, RandomBook } from "@/app/lib/types";
+import { Book, BookAPIRequest, BookLocation, BookUpdateRequest, RandomBook } from "@/app/lib/types";
 import * as bookRepo from '../repos/book.repo';
 import * as locationService from './location.service';
 import { uploadCover, deleteCover } from '../storage/cover';
@@ -27,9 +27,11 @@ export const createBook = async ({ title, author, description, cover }: BookAPIR
   return bookRepo.createBook(id, { title, author, description });
 }
 
-export const updateBookDescription = async (id: string, description: string): Promise<Book> => {
-  return bookRepo.updateBookDescription(id, description);
-}
+export const updateBook = async (id: string, fields: BookUpdateRequest): Promise<Book> =>
+  bookRepo.updateBook(id, fields);
+
+export const updateBookDescription = async (id: string, description: string): Promise<Book> =>
+  bookRepo.updateBookDescription(id, description);
 
 export const getBookById = async (id: string): Promise<Book> => {
   return await bookRepo.getBookById(id);

@@ -1,5 +1,5 @@
 import { getDb } from '@/app/lib/db';
-import { Book, BookLocation, BookRequest, Location } from '@/app/lib/types';
+import { Book, BookLocation, BookRequest, BookUpdateRequest, Location } from '@/app/lib/types';
 import { BookNotFoundError } from '../errors/book.errors';
 
 type BookDBRow = {
@@ -73,16 +73,41 @@ export const createBook = async (id: string, bookReq: BookRequest): Promise<Book
   return toBook(result.rows[0]);
 }
 
-export const updateBookDescription = async (id: string, description: string): Promise<Book> => {
+export const updateBook = async (id: string, fields: BookUpdateRequest): Promise<Book> => {
+  const assignments: string[] = [];
+  const values: (string | null)[] = [id];
+
+  if (fields.title !== undefined) {
+    values.push(fields.title);
+    assignments.push(`title = $${values.length}`);
+  }
+  if (fields.author !== undefined) {
+    values.push(fields.author);
+    assignments.push(`author = $${values.length}`);
+  }
+  if (fields.description !== undefined) {
+    values.push(fields.description);
+    assignments.push(`description = $${values.length}`);
+  }
+
+  if (assignments.length === 0) throw new BookNotFoundError();
+
   const result = await getDb().query(
     `
-    UPDATE books SET description = $2 WHERE id = $1
-    RETURNING *
-    `, [id, description]
+    UPDATE books
+    SET ${assignments.join(', ')}
+    WHERE id = $1
+    RETURNING id, title, author, description
+    `,
+    values,
   );
 
+  if (result.rows.length === 0) throw new BookNotFoundError();
   return toBook(result.rows[0]);
-}
+};
+
+export const updateBookDescription = async (id: string, description: string): Promise<Book> =>
+  updateBook(id, { description });
 
 export const getBookById = async (id: string): Promise<Book> => {
   try {

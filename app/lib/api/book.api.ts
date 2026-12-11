@@ -1,5 +1,5 @@
 import { apiDelete, apiFetch } from './api';
-import { Book, BookAPIRequest, BookLocation, RandomBook } from '../types';
+import { Book, BookAPIRequest, BookLocation, BookUpdateRequest, RandomBook } from '../types';
 
 export const getRandomBookByLocation = async (
   location: string,
@@ -22,12 +22,19 @@ export const createBook = async (book: BookAPIRequest): Promise<Book> => {
   return apiFetch<Book>('/api/books', { method: 'POST', body: formData });
 };
 
-export const updateBookDescription = async (bookId: string, description: string): Promise<Book> => {
+export const updateBook = async (bookId: string, updates: BookUpdateRequest): Promise<Book> => {
   return apiFetch<Book>(`/api/books/${bookId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ description }),
+    body: JSON.stringify(updates),
   });
+};
+
+export const updateBookDescription = async (bookId: string, description: string): Promise<Book> =>
+  updateBook(bookId, { description });
+
+export const deleteBook = async (bookId: string): Promise<void> => {
+  await apiDelete(`/api/books/${bookId}`);
 };
 
 export const createBookLocation = async (bookLocation: BookLocation): Promise<BookLocation> => {

@@ -1,8 +1,7 @@
 import { getBookById } from "@/app/api/books/book.controller";
 import { getLocations, getLocationsByBookId } from "@/app/api/locations/location.controller";
 import { getTagsByBookId } from "@/app/api/tags/tag.controller";
-import BookInfo from "./components/BookInfo";
-import BookDescription from "./components/BookDescription";
+import EditBook from "./components/EditBook";
 import BookLocations from "./components/BookLocations";
 import CreateBookLocation from "./components/CreateBookLocation";
 import BookTags from "./components/BookTags";
@@ -23,8 +22,10 @@ const BookPage = async ({ params }: BookPageProps) => {
 
   return (
     <>
-      <BookInfo book={book} />
-      <BookDescription bookId={book.id} initialDescription={book.description} />
+      <EditBook
+        key={`${book.id}:${book.title}:${book.author}:${book.description ?? ''}`}
+        book={book}
+      />
       <BookLocations bookId={book.id} locations={bookLocations} />
       <CreateBookLocation book={book} locations={allLocations} />
       <BookTags bookId={book.id} tags={bookTags} />
