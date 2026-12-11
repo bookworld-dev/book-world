@@ -16,7 +16,11 @@ type Props = {
 const BookDescriptionEditor = ({ value, onChange, id, ariaLabel }: Props) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        bulletList: false,
+        orderedList: false,
+        listItem: false,
+      }),
       Link.configure({
         openOnClick: false,
         autolink: true,
@@ -77,22 +81,6 @@ const BookDescriptionEditor = ({ value, onChange, id, ariaLabel }: Props) => {
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           Italic
-        </button>
-        <button
-          type="button"
-          className="admin-rich-text__btn"
-          data-active={editor.isActive("bulletList")}
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-        >
-          Bullets
-        </button>
-        <button
-          type="button"
-          className="admin-rich-text__btn"
-          data-active={editor.isActive("orderedList")}
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        >
-          Numbered
         </button>
         <button
           type="button"

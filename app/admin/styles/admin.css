@@ -354,12 +354,6 @@
   margin: 0 0 0.65em;
 }
 
-.admin-rich-text__content ul,
-.admin-rich-text__content ol {
-  margin: 0 0 0.65em 1.2em;
-  padding: 0;
-}
-
 .admin-rich-text__content a {
   color: #2563eb;
   text-decoration: underline;
